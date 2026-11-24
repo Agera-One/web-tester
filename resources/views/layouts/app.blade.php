@@ -55,7 +55,7 @@
 
                     <!-- Pembuat Skenario -->
                     @php $isTestBuilders = request()->routeIs('test-builders.*'); @endphp
-                    <a href="{{ route('test-builders.create') }}" data-turbo="true" class="flex items-center px-3 py-3 rounded-xl transition-colors group {{ $isTestBuilders ? 'bg-[#5B58EB]/10 text-[#5B58EB] dark:text-[#56E1E9] font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-[#5B58EB]/10 hover:text-[#5B58EB] dark:hover:text-[#56E1E9]' }}">
+                    <a href="{{ route('test-builders.index') }}" data-turbo="true" class="flex items-center px-3 py-3 rounded-xl transition-colors group {{ $isTestBuilders ? 'bg-[#5B58EB]/10 text-[#5B58EB] dark:text-[#56E1E9] font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-[#5B58EB]/10 hover:text-[#5B58EB] dark:hover:text-[#56E1E9]' }}">
                         <svg class="w-6 h-6 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers-plus preview-icon"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 .83.18 2 2 0 0 0 .83-.18l8.58-3.9a1 1 0 0 0 0-1.831z"/><path d="M16 17h6"/><path d="M19 14v6"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 .825.178"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l2.116-.962"/></svg>
                         <span x-show="sidebarExpanded" x-transition.opacity.duration.300ms class="ml-4 whitespace-nowrap {{ $isTestBuilders ? '' : 'font-medium' }}" style="display: none;">Pembuat Skenario</span>
                     </a>

@@ -11,7 +11,10 @@ class TestBuilder extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['steps' => 'array'];
+    protected $casts = [
+        'steps' => 'array',
+        'tags' => 'array',
+    ];
 
     public function user()
     {
