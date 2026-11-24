@@ -6,8 +6,8 @@ use App\Models\TestBuilder;
 use App\Services\SpecGenerator;
 use Illuminate\Support\Facades\File;
 use Mockery;
-use Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
 
 class SpecGeneratorTest extends TestCase
 {
@@ -108,7 +108,7 @@ class SpecGeneratorTest extends TestCase
             '    await login(page);',
             '    await page.goto(baseUrl + "/purchasing/order/create");',
             '    await waitForLoading(page);',
-            '    await page.getByLabel("Keterangan").fill("E2E-{waktu}");',
+            "    await page.getByLabel(\"Keterangan\").fill('E2E-' + Date.now());",
             "    await page.getByRole('button', { name: \"Simpan\" }).click();",
             '    await expect(page.getByText("Berhasil").first()).toBeVisible();',
         ]);
@@ -135,13 +135,39 @@ class SpecGeneratorTest extends TestCase
         $this->assertStringContainsString('getByText("Data \\"baru\\" tersimpan")', $output);
     }
 
-    public function test_generate_tidak_menerjemahkan_placeholder_waktu_di_dalam_nilai(): void
+    public function test_generate_meng_escape_tanda_kutip_pada_isian_fill(): void
     {
         $output = $this->generator->generate($this->makeBuilder([
-            ['action' => 'fill', 'label' => 'Keterangan', 'value' => 'E2E-{waktu}'],
+            ['action' => 'fill', 'label' => 'Nama Toko', 'value' => 'Toko "Maju"'],
         ]));
 
-        $this->assertStringContainsString('.fill("E2E-{waktu}");', $output);
+        $this->assertStringContainsString(
+            'await page.getByLabel("Nama Toko").fill("Toko \\"Maju\\"");',
+            $output
+        );
+    }
+
+    #[DataProvider('waktuPlaceholderProvider')]
+    public function test_generate_hanya_menerjemahkan_placeholder_waktu_berawalan_e2e(string $input, string $expectedArg): void
+    {
+        $output = $this->generator->generate($this->makeBuilder([
+            ['action' => 'fill', 'label' => 'Keterangan', 'value' => $input],
+        ]));
+
+        $this->assertStringContainsString(".fill({$expectedArg});", $output);
+    }
+
+    public static function waktuPlaceholderProvider(): array
+    {
+        return [
+            'format standar E2E-{waktu}'        => ['E2E-{waktu}', "'E2E-' + Date.now()"],
+            'E2E-{waktu} dengan suffix'         => ['E2E-{waktu}-TEST', "'E2E-' + Date.now() + '-TEST'"],
+            'E2E- dengan sub-prefix dan waktu'  => ['E2E-PO-{waktu}', "'E2E-PO-' + Date.now()"],
+            'escape kutip tunggal di dalam E2E-' => ["E2E-'{waktu}'", "'E2E-\\'' + Date.now() + '\\''"],
+            'tanpa awalan E2E- tetap string'    => ['{waktu}', '"{waktu}"'],
+            'awalan selain E2E- tetap string'   => ['PO-{waktu}', '"PO-{waktu}"'],
+            'statis E2E-123 tetap string'       => ['E2E-123', '"E2E-123"'],
+        ];
     }
 
     public function test_generate_mempertahankan_urutan_step(): void
@@ -179,7 +205,7 @@ class SpecGeneratorTest extends TestCase
             ['action' => 'wait', 'seconds' => '2'],
         ]));
 
-        $this->assertStringContainsString('await page.waitForTimeout("2" * 1000);', $output);
+        $this->assertStringContainsString('await page.waitForTimeout(2 * 1000);', $output);
     }
 
     public function test_generate_melempar_exception_untuk_action_yang_tidak_terdaftar(): void
