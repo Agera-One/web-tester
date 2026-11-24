@@ -14,14 +14,15 @@ class SpecGenerator
 
         foreach ($b->steps as $step) {
             $action = $step['action'];
-            $config = config('builder_action.'.$action);
+            $config = config('builder_action.' . $action);
             $template = $config['template'];
 
             $fields = array_diff_key($step, ['action' => true]);
 
             foreach ($fields as $key => $value) {
                 $placeholder = '{' . $key . '}';
-                $template = str_replace($placeholder, json_encode($value, JSON_UNESCAPED_SLASHES), $template);
+                $replacement = $this->formatValue($value);
+                $template = str_replace($placeholder, $replacement,$template);
             }
 
             $lines[] = '    ' . $template;
@@ -42,6 +43,28 @@ test('{$b->name} {$b->tags}', async ({ page }) => {
 TS;
     }
 
+    private function formatValue(mixed $value): string
+    {
+        if (is_string($value) && str_starts_with($value, 'E2E-') && str_contains($value, '{waktu}')) {$parts = explode('{waktu}', $value);$expressions = [];
+
+            foreach ($parts as $index =>$part) {
+                if ($part !== '') {
+                    $escaped = str_replace(["\\", "'"], ["\\\\", "\\'"], $part);
+                    $expressions[] = "'{$escaped}'";
+                }
+
+                if ($index < count($parts) - 1) {$expressions[] = 'Date.now()';
+                }
+            }
+
+            return implode(' + ', $expressions);
+        }
+
+        $formattedValue = is_numeric($value) ? $value + 0 :$value;
+
+        return json_encode($formattedValue, JSON_UNESCAPED_SLASHES);
+    }
+
     public function saveSpecFile(TestBuilder $b): string
     {
         $cleanFileName = $this->sanitizeFileName($b->file_name);
@@ -57,8 +80,7 @@ TS;
         $base = Str::before(basename($rawName), '.');
         $slug = Str::replaceStart('builder-', '', Str::slug($base));
 
-        if (empty($slug)) {
-            $slug = 'skenario-' . time();
+        if (empty($slug)) {$slug = 'skenario-' . time();
         }
 
         return 'builder-' . $slug . '.spec.ts';
