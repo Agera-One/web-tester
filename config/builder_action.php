@@ -64,6 +64,6 @@ return [
     'wait' => [
         'label'    => 'Jeda',
         'fields'   => ['seconds' => 'Detik'],
-        'template' => "await page.waitForTimeout({seconds} * 1000);",
+        'template' => "await page.waitForTimeout({seconds});",
     ],
 ];
