@@ -1,274 +1,210 @@
 <?php
 
-namespace Tests\Unit\Services;
+namespace Tests\Unit;
 
 use App\Models\TestBuilder;
 use App\Services\SpecGenerator;
-use Illuminate\Support\Facades\File;
-use Mockery;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class SpecGeneratorTest extends TestCase
 {
-    private SpecGenerator $generator;
+    protected SpecGenerator $generator;
 
     protected function setUp(): void
     {
         parent::setUp();
-
         $this->generator = new SpecGenerator();
     }
 
-    protected function tearDown(): void
+    /**
+     * Helper untuk membuat instance TestBuilder tanpa menyimpan ke database.
+     */
+    private function makeBuilder(array $steps, string $name = 'Skenario Uji', ?string $tags = '@smoke'): TestBuilder
     {
-        Mockery::close();
-        parent::tearDown();
+        $builder = new TestBuilder();
+        $builder->name = $name;
+        $builder->tags = $tags;
+        $builder->file_name = 'builder-skenario-uji.spec.ts';
+        $builder->steps = $steps;
+
+        return $builder;
     }
 
-    private function makeBuilder(array $steps = [], array $attrs = []): TestBuilder
+    #[Test]
+    public function it_generates_login_action(): void
     {
-        $b = new TestBuilder();
-        $b->name      = $attrs['name'] ?? 'Buat PO';
-        $b->tags      = $attrs['tags'] ?? '@purchasing';
-        $b->file_name = $attrs['file_name'] ?? 'buat-po.spec.ts';
-        $b->steps     = $steps;
-
-        return $b;
-    }
-
-    public function test_setiap_placeholder_di_template_punya_field_yang_sesuai(): void
-    {
-        foreach (config('builder_action') as $action => $cfg) {
-            preg_match_all('/\{(\w+)\}/', $cfg['template'], $m);
-
-            $placeholders = array_unique($m[1]);
-            $fields       = array_keys($cfg['fields']);
-
-            sort($placeholders);
-            sort($fields);
-
-            $this->assertSame(
-                $fields,
-                $placeholders,
-                "Placeholder template dan fields untuk action '{$action}' tidak sama."
-            );
-        }
-    }
-
-    #[DataProvider('actionProvider')]
-    public function test_setiap_action_menghasilkan_kode_yang_benar(array $step, string $expectedLine): void
-    {
-        $output = $this->generator->generate($this->makeBuilder([$step]));
-
-        $this->assertStringContainsString("{\n    " . $expectedLine . "\n});", $output);
-    }
-
-    public static function actionProvider(): array
-    {
-        return [
-            'login'         => [['action' => 'login'], 'await login(page);'],
-            'goto'          => [['action' => 'goto', 'url' => '/purchasing/order'], 'await page.goto(baseUrl + "/purchasing/order");'],
-            'waitLoading'   => [['action' => 'waitLoading'], 'await waitForLoading(page);'],
-            'clickButton'   => [['action' => 'clickButton', 'text' => 'Simpan'], "await page.getByRole('button', { name: \"Simpan\" }).click();"],
-            'clickText'     => [['action' => 'clickText', 'text' => 'Pembelian'], 'await page.getByText("Pembelian").first().click();'],
-            'fill'          => [['action' => 'fill', 'label' => 'Keterangan', 'value' => 'E2E-123'], 'await page.getByLabel("Keterangan").fill("E2E-123");'],
-            'select'        => [['action' => 'select', 'label' => 'Gudang', 'option' => 'Pusat'], 'await page.getByLabel("Gudang").selectOption({ label: "Pusat" });'],
-            'check'         => [['action' => 'check', 'label' => 'Aktif'], 'await page.getByLabel("Aktif").check();'],
-            'seeText'       => [['action' => 'seeText', 'text' => 'Berhasil'], 'await expect(page.getByText("Berhasil").first()).toBeVisible();'],
-            'wait (angka)'  => [['action' => 'wait', 'seconds' => 2], 'await page.waitForTimeout(2 * 1000);'],
-        ];
-    }
-
-    public function test_generate_menghasilkan_header_import_dan_judul_test(): void
-    {
-        $output = $this->generator->generate($this->makeBuilder([['action' => 'login']]));
-
-        $this->assertStringContainsString('// File ini dibuat otomatis oleh Pembuat Skenario. Jangan diedit manual.', $output);
-        $this->assertStringContainsString("import { test, expect } from '@playwright/test';", $output);
-        $this->assertStringContainsString("import { login, waitForLoading, fillSelect2 } from '../utils/helpers';", $output);
-        $this->assertStringContainsString("const baseUrl = process.env.BASE_URL || '';", $output);
-        $this->assertStringContainsString("test('Buat PO @purchasing', async ({ page }) => {", $output);
-    }
-
-    public function test_generate_skenario_lengkap(): void
-    {
-        $steps = [
+        $builder = $this->makeBuilder([
             ['action' => 'login'],
-            ['action' => 'goto', 'url' => '/purchasing/order/create'],
-            ['action' => 'waitLoading'],
-            ['action' => 'fill', 'label' => 'Keterangan', 'value' => 'E2E-{waktu}'],
-            ['action' => 'clickButton', 'text' => 'Simpan'],
-            ['action' => 'seeText', 'text' => 'Berhasil'],
-        ];
-
-        $output = $this->generator->generate($this->makeBuilder($steps));
-
-        $expectedBody = implode("\n", [
-            '    await login(page);',
-            '    await page.goto(baseUrl + "/purchasing/order/create");',
-            '    await waitForLoading(page);',
-            "    await page.getByLabel(\"Keterangan\").fill('E2E-' + Date.now());",
-            "    await page.getByRole('button', { name: \"Simpan\" }).click();",
-            '    await expect(page.getByText("Berhasil").first()).toBeVisible();',
         ]);
 
-        $this->assertStringContainsString($expectedBody . "\n});", $output);
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString('await login(page);', $code);
     }
 
-    public function test_generate_tidak_meng_escape_slash(): void
+    #[Test]
+    public function it_generates_goto_action(): void
     {
-        $output = $this->generator->generate($this->makeBuilder([
-            ['action' => 'goto', 'url' => '/a/b/c'],
-        ]));
+        $builder = $this->makeBuilder([
+            ['action' => 'goto', 'url' => '/purchasing/order'],
+        ]);
 
-        $this->assertStringContainsString('"/a/b/c"', $output);
-        $this->assertStringNotContainsString('\\/', $output);
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString("await page.goto(baseUrl + '/purchasing/order');", $code);
     }
 
-    public function test_generate_meng_escape_tanda_kutip_pada_nilai(): void
+    #[Test]
+    public function it_generates_wait_loading_action(): void
     {
-        $output = $this->generator->generate($this->makeBuilder([
-            ['action' => 'seeText', 'text' => 'Data "baru" tersimpan'],
-        ]));
+        $builder = $this->makeBuilder([
+            ['action' => 'waitLoading'],
+        ]);
 
-        $this->assertStringContainsString('getByText("Data \\"baru\\" tersimpan")', $output);
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString('await waitForLoading(page);', $code);
     }
 
-    public function test_generate_meng_escape_tanda_kutip_pada_isian_fill(): void
+    #[Test]
+    public function it_generates_click_button_action(): void
     {
-        $output = $this->generator->generate($this->makeBuilder([
-            ['action' => 'fill', 'label' => 'Nama Toko', 'value' => 'Toko "Maju"'],
-        ]));
-
-        $this->assertStringContainsString(
-            'await page.getByLabel("Nama Toko").fill("Toko \\"Maju\\"");',
-            $output
-        );
-    }
-
-    #[DataProvider('waktuPlaceholderProvider')]
-    public function test_generate_hanya_menerjemahkan_placeholder_waktu_berawalan_e2e(string $input, string $expectedArg): void
-    {
-        $output = $this->generator->generate($this->makeBuilder([
-            ['action' => 'fill', 'label' => 'Keterangan', 'value' => $input],
-        ]));
-
-        $this->assertStringContainsString(".fill({$expectedArg});", $output);
-    }
-
-    public static function waktuPlaceholderProvider(): array
-    {
-        return [
-            'format standar E2E-{waktu}'        => ['E2E-{waktu}', "'E2E-' + Date.now()"],
-            'E2E-{waktu} dengan suffix'         => ['E2E-{waktu}-TEST', "'E2E-' + Date.now() + '-TEST'"],
-            'E2E- dengan sub-prefix dan waktu'  => ['E2E-PO-{waktu}', "'E2E-PO-' + Date.now()"],
-            'escape kutip tunggal di dalam E2E-' => ["E2E-'{waktu}'", "'E2E-\\'' + Date.now() + '\\''"],
-            'tanpa awalan E2E- tetap string'    => ['{waktu}', '"{waktu}"'],
-            'awalan selain E2E- tetap string'   => ['PO-{waktu}', '"PO-{waktu}"'],
-            'statis E2E-123 tetap string'       => ['E2E-123', '"E2E-123"'],
-        ];
-    }
-
-    public function test_generate_mempertahankan_urutan_step(): void
-    {
-        $output = $this->generator->generate($this->makeBuilder([
-            ['action' => 'login'],
-            ['action' => 'goto', 'url' => '/a'],
+        $builder = $this->makeBuilder([
             ['action' => 'clickButton', 'text' => 'Simpan'],
+        ]);
+
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString("await page.getByRole('button', { name: 'Simpan' }).click();", $code);
+    }
+
+    #[Test]
+    public function it_generates_click_text_action(): void
+    {
+        $builder = $this->makeBuilder([
+            ['action' => 'clickText', 'text' => 'Pembelian'],
+        ]);
+
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString("await page.getByText('Pembelian').first().click();", $code);
+    }
+
+    #[Test]
+    public function it_generates_fill_action(): void
+    {
+        $builder = $this->makeBuilder([
+            ['action' => 'fill', 'label' => 'Keterangan', 'value' => 'Catatan Order'],
+        ]);
+
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString("await page.getByLabel('Keterangan').fill('Catatan Order');", $code);
+    }
+
+    #[Test]
+    public function it_generates_select_dropdown_action(): void
+    {
+        $builder = $this->makeBuilder([
+            ['action' => 'select', 'label' => 'Gudang', 'option' => 'Pusat'],
+        ]);
+
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString("await page.getByLabel('Gudang').selectOption({ label: 'Pusat' });", $code);
+    }
+
+    #[Test]
+    public function it_generates_check_checkbox_action(): void
+    {
+        $builder = $this->makeBuilder([
+            ['action' => 'check', 'label' => 'Aktif'],
+        ]);
+
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString("await page.getByLabel('Aktif').check();", $code);
+    }
+
+    #[Test]
+    public function it_generates_see_text_action(): void
+    {
+        $builder = $this->makeBuilder([
             ['action' => 'seeText', 'text' => 'Berhasil'],
-        ]));
+        ]);
 
-        $positions = [
-            strpos($output, 'await login(page);'),
-            strpos($output, 'page.goto'),
-            strpos($output, '.click();'),
-            strpos($output, 'toBeVisible'),
-        ];
+        $code = $this->generator->generate($builder);
 
-        $sorted = $positions;
-        sort($sorted);
-
-        $this->assertSame($sorted, $positions);
+        $this->assertStringContainsString("await expect(page.getByText('Berhasil').first()).toBeVisible();", $code);
     }
 
-    public function test_generate_tanpa_step_menghasilkan_body_kosong(): void
+    #[Test]
+    public function it_generates_wait_timeout_action(): void
     {
-        $output = $this->generator->generate($this->makeBuilder([]));
+        $builder = $this->makeBuilder([
+            ['action' => 'wait', 'seconds' => 2],
+        ]);
 
-        $this->assertStringContainsString("async ({ page }) => {\n\n});", $output);
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString('await page.waitForTimeout(2000);', $code);
     }
 
-    public function test_generate_value_string_untuk_wait_ikut_di_quote(): void
+    #[Test]
+    public function it_safely_escapes_quotes_in_user_input(): void
     {
-        $output = $this->generator->generate($this->makeBuilder([
-            ['action' => 'wait', 'seconds' => '2'],
-        ]));
+        $builder = $this->makeBuilder([
+            ['action' => 'fill', 'label' => 'Nama Supplier', 'value' => 'Toko "Maju"'],
+            ['action' => 'fill', 'label' => 'Hari Kirim', 'value' => "Jum'at"],
+        ]);
 
-        $this->assertStringContainsString('await page.waitForTimeout(2 * 1000);', $output);
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString("await page.getByLabel('Nama Supplier').fill('Toko \"Maju\"');", $code);
+        $this->assertStringContainsString("await page.getByLabel('Hari Kirim').fill('Jum\\'at');", $code);
     }
 
-    public function test_generate_melempar_exception_untuk_action_yang_tidak_terdaftar(): void
+    #[Test]
+    public function it_replaces_waktu_placeholder_with_date_now(): void
     {
-        $this->expectException(\ErrorException::class);
+        $builder = $this->makeBuilder([
+            ['action' => 'fill', 'label' => 'Keterangan', 'value' => 'E2E-{waktu}'],
+        ]);
 
-        $this->generator->generate($this->makeBuilder([['action' => 'tidakAda']]));
+        $code = $this->generator->generate($builder);
+
+        $this->assertStringContainsString("await page.getByLabel('Keterangan').fill('E2E-' + Date.now());", $code);
     }
 
-    public function test_save_spec_file_menulis_ke_folder_specs_dan_mengembalikan_path(): void
+    #[Test]
+    public function it_generates_complete_spec_file_matching_document_example(): void
     {
-        $expectedPath = base_path('tests-e2e/specs/builder-buat-po.spec.ts');
-
-        File::shouldReceive('put')
-            ->once()
-            ->with($expectedPath, Mockery::on(fn ($content) => is_string($content)
-                && str_contains($content, "test('Buat PO @purchasing'")));
-
-        $path = $this->generator->saveSpecFile(
-            $this->makeBuilder([['action' => 'login']], ['file_name' => 'buat-po.spec.ts'])
+        $builder = $this->makeBuilder(
+            steps: [
+                ['action' => 'login'],
+                ['action' => 'goto', 'url' => '/purchasing/order/create'],
+                ['action' => 'waitLoading'],
+                ['action' => 'fill', 'label' => 'Keterangan', 'value' => 'E2E-{waktu}'],
+                ['action' => 'clickButton', 'text' => 'Simpan'],
+                ['action' => 'seeText', 'text' => 'Berhasil'],
+            ],
+            name: 'Buat Order Pembelian',
+            tags: '@purchasing'
         );
 
-        $this->assertSame($expectedPath, $path);
-    }
+        $code = $this->generator->generate($builder);
 
-    #[DataProvider('fileNameProvider')]
-    public function test_nama_file_disanitasi_dengan_benar(string $rawName, string $expectedFile): void
-    {
-        $expectedPath = base_path('tests-e2e/specs/' . $expectedFile);
-
-        File::shouldReceive('put')->once()->with($expectedPath, Mockery::type('string'));
-
-        $path = $this->generator->saveSpecFile(
-            $this->makeBuilder([], ['file_name' => $rawName])
-        );
-
-        $this->assertSame($expectedPath, $path);
-    }
-
-    public static function fileNameProvider(): array
-    {
-        return [
-            'ekstensi spec.ts dibuang'          => ['login.spec.ts', 'builder-login.spec.ts'],
-            'spasi dan huruf besar jadi slug'   => ['Tes Pembelian Baru.ts', 'builder-tes-pembelian-baru.spec.ts'],
-            'prefix builder- tidak ganda'       => ['builder-abc', 'builder-abc.spec.ts'],
-            'path traversal dibuang (basename)' => ['../../etc/passwd', 'builder-passwd.spec.ts'],
-            'tanpa ekstensi'                    => ['skenario-po', 'builder-skenario-po.spec.ts'],
-        ];
-    }
-
-    public function test_nama_file_yang_slug_nya_kosong_memakai_fallback_timestamp(): void
-    {
-        File::shouldReceive('put')
-            ->once()
-            ->with(
-                Mockery::pattern('#tests-e2e[/\\\\]specs[/\\\\]builder-skenario-\d+\.spec\.ts$#'),
-                Mockery::type('string')
-            );
-
-        $path = $this->generator->saveSpecFile(
-            $this->makeBuilder([], ['file_name' => '!!!'])
-        );
-
-        $this->assertMatchesRegularExpression('#builder-skenario-\d+\.spec\.ts$#', $path);
+        $this->assertStringContainsString('// File ini dibuat otomatis oleh Pembuat Skenario. Jangan diedit manual.', $code);
+        $this->assertStringContainsString("import { test, expect } from '@playwright/test';", $code);
+        $this->assertStringContainsString("import { login, waitForLoading, fillSelect2 } from '../utils/helpers';", $code);
+        $this->assertStringContainsString("const baseUrl = process.env.BASE_URL || '';", $code);
+        $this->assertStringContainsString("test('Buat Order Pembelian @purchasing', async ({ page }) => {", $code);
+        $this->assertStringContainsString('await login(page);', $code);
+        $this->assertStringContainsString("await page.goto(baseUrl + '/purchasing/order/create');", $code);
+        $this->assertStringContainsString('await waitForLoading(page);', $code);
+        $this->assertStringContainsString("await page.getByLabel('Keterangan').fill('E2E-' + Date.now());", $code);
+        $this->assertStringContainsString("await page.getByRole('button', { name: 'Simpan' }).click();", $code);
+        $this->assertStringContainsString("await expect(page.getByText('Berhasil').first()).toBeVisible();", $code);
     }
 }

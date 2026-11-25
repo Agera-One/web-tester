@@ -21,7 +21,7 @@ class SpecGenerator
 
             foreach ($fields as $key => $value) {
                 $placeholder = '{' . $key . '}';
-                $replacement = $this->formatValue($value);
+                $replacement = $this->formatValue($key, $value);
                 $template = str_replace($placeholder, $replacement,$template);
             }
 
@@ -43,26 +43,35 @@ test('{$b->name} {$b->tags}', async ({ page }) => {
 TS;
     }
 
-    private function formatValue(mixed $value): string
+    private function formatValue(string $key, mixed $value): string
     {
-        if (is_string($value) && str_starts_with($value, 'E2E-') && str_contains($value, '{waktu}')) {$parts = explode('{waktu}', $value);$expressions = [];
-
-            foreach ($parts as $index =>$part) {
-                if ($part !== '') {
-                    $escaped = str_replace(["\\", "'"], ["\\\\", "\\'"], $part);
-                    $expressions[] = "'{$escaped}'";
-                }
-
-                if ($index < count($parts) - 1) {$expressions[] = 'Date.now()';
-                }
-            }
-
-            return implode(' + ', $expressions);
+        if ($key === 'seconds') {
+            return (string) (int) round((float) $value * 1000);
         }
 
-        $formattedValue = is_numeric($value) ? $value + 0 :$value;
+        $parts = explode('{waktu}', (string) $value);
+        $expressions = [];
 
-        return json_encode($formattedValue, JSON_UNESCAPED_SLASHES);
+        foreach ($parts as $index => $part) {
+            if ($part !== '') {
+                $expressions[] = $this->toSingleQuotedJsString($part);
+            }
+
+            if ($index < count($parts) - 1) {
+                $expressions[] = 'Date.now()';
+            }
+        }
+
+        return implode(' + ', $expressions);
+    }
+
+    private function toSingleQuotedJsString(string $text): string
+    {
+        $json = json_encode($text, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $inner = substr($json, 1, -1);
+        $inner = str_replace(['\"', "'"], ['"', "\\'"], $inner);
+        
+        return "'" . $inner . "'";
     }
 
     public function saveSpecFile(TestBuilder $b): string
