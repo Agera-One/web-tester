@@ -1,0 +1,19 @@
+/* Ukuran dan tata letak halaman Buat Skenario (test-builders/create). */
+.sk .sk-name, .sk .sk-tags { height: 2.375rem; padding-left: .75rem; padding-right: .75rem; }
+.sk .sk-name { padding-right: 2.5rem; }
+.sk .sk-name-icon { position: absolute; right: .75rem; width: 1rem; height: 1rem; }
+.sk .sk-steps { display: flex; flex-direction: column; gap: .625rem; }
+.sk .sk-steps > * { margin: 0; }
+.sk .sk-number { width: 1.25rem; }
+.sk .sk-row { display: flex; flex: 1 1 0%; min-width: 0; flex-direction: column; gap: .625rem; }
+.sk .sk-action { width: 100%; flex-shrink: 0; }
+.sk .sk-fields { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: .625rem; }
+.sk .sk-login { display: flex; align-items: center; min-height: 2.375rem; }
+.sk .sk-add { margin-top: .625rem; }
+.sk .sk-step .sk-fields input, .sk .sk-step select { height: 2.375rem; }
+.dark .sk select { color-scheme: dark; }
+@media (min-width: 640px) {
+    .sk .sk-row { flex-direction: row; align-items: center; }
+    .sk .sk-action { width: 12.5rem; }
+    .sk .sk-fields.sk-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
