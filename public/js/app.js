@@ -6455,11 +6455,14 @@ module.exports = {
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _bootstrap__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js");
 /* harmony import */ var _bootstrap__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_bootstrap__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var alpinejs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! alpinejs */ "./node_modules/alpinejs/dist/module.esm.js");
+/* harmony import */ var _test_builders_create__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./test_builders/create */ "./resources/js/test_builders/create.js");
+/* harmony import */ var _test_builders_create__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_test_builders_create__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var alpinejs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! alpinejs */ "./node_modules/alpinejs/dist/module.esm.js");
 
 
-window.Alpine = alpinejs__WEBPACK_IMPORTED_MODULE_1__["default"];
-alpinejs__WEBPACK_IMPORTED_MODULE_1__["default"].start();
+
+window.Alpine = alpinejs__WEBPACK_IMPORTED_MODULE_2__["default"];
+alpinejs__WEBPACK_IMPORTED_MODULE_2__["default"].start();
 
 /***/ }),
 
@@ -6496,6 +6499,218 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 //     cluster: process.env.MIX_PUSHER_APP_CLUSTER,
 //     forceTLS: true
 // });
+
+/***/ }),
+
+/***/ "./resources/js/test_builders/create.js":
+/*!**********************************************!*\
+  !*** ./resources/js/test_builders/create.js ***!
+  \**********************************************/
+/***/ (() => {
+
+var _excluded = ["uid"];
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
+function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+window.skenarioBuilder = function (config) {
+  var uid = 0;
+  return {
+    actions: config.actions,
+    name: config.name || '',
+    fileName: config.fileName || '',
+    tagText: config.tags.join(' '),
+    steps: config.steps.map(function (step) {
+      return _objectSpread(_objectSpread({}, step), {}, {
+        uid: ++uid
+      });
+    }),
+    dragReady: null,
+    dragUid: null,
+    overUid: null,
+    previewOpen: false,
+    previewLoading: false,
+    previewCode: '',
+    previewError: '',
+    init: function init() {
+      // Buang baris hasil x-for sebelum Turbo menyimpan cache, supaya tidak dobel.
+      var root = this.$root;
+      document.addEventListener('turbo:before-cache', function () {
+        root.querySelectorAll('[data-generated]').forEach(function (el) {
+          return el.remove();
+        });
+      }, {
+        once: true
+      });
+    },
+    get fullFileName() {
+      if (!this.fileName || this.fileName.endsWith('.spec.ts')) return this.fileName;
+      return this.fileName + '.spec.ts';
+    },
+    get stepsJson() {
+      return JSON.stringify(this.steps.map(function (_ref) {
+        var uid = _ref.uid,
+          step = _objectWithoutProperties(_ref, _excluded);
+        return step;
+      }));
+    },
+    // Setiap tag wajib diawali @, boleh dipisah spasi atau langsung menyambung.
+    get tagError() {
+      return /^\s*(@[^@\s'\\]+\s*)*$/.test(this.tagText) ? '' : 'Tag tidak valid. Awali setiap tag dengan @, contoh: @smoke @purchasing';
+    },
+    get tags() {
+      return _toConsumableArray(new Set(this.tagText.match(/@[^@\s]+/g) || []));
+    },
+    fieldsOf: function fieldsOf(action) {
+      var _this$actions$action;
+      return Object.entries(((_this$actions$action = this.actions[action]) === null || _this$actions$action === void 0 ? void 0 : _this$actions$action.fields) || {}).map(function (_ref2) {
+        var _ref3 = _slicedToArray(_ref2, 2),
+          key = _ref3[0],
+          label = _ref3[1];
+        return {
+          key: key,
+          label: label
+        };
+      });
+    },
+    changeAction: function changeAction(step, action) {
+      Object.keys(step).filter(function (key) {
+        return key !== 'uid' && key !== 'action';
+      }).forEach(function (key) {
+        return delete step[key];
+      });
+      step.action = action;
+      this.fieldsOf(action).forEach(function (field) {
+        return step[field.key] = '';
+      });
+    },
+    addStep: function addStep() {
+      var step = {
+        uid: ++uid,
+        action: 'clickButton',
+        text: ''
+      };
+      this.steps.push(step);
+    },
+    removeStep: function removeStep(index) {
+      if (this.steps.length > 1) this.steps.splice(index, 1);
+    },
+    move: function move(from, to) {
+      if (from < 0 || to < 0 || to >= this.steps.length || from === to) return;
+      var _this$steps$splice = this.steps.splice(from, 1),
+        _this$steps$splice2 = _slicedToArray(_this$steps$splice, 1),
+        step = _this$steps$splice2[0];
+      this.steps.splice(to, 0, step);
+    },
+    moveByKey: function moveByKey(index, offset) {
+      var _this = this;
+      var id = this.steps[index].uid;
+      this.move(index, index + offset);
+      this.$nextTick(function () {
+        var _this$$root$querySele;
+        return (_this$$root$querySele = _this.$root.querySelector("[data-handle=\"".concat(id, "\"]"))) === null || _this$$root$querySele === void 0 ? void 0 : _this$$root$querySele.focus();
+      });
+    },
+    dragStart: function dragStart(event, step) {
+      this.dragUid = step.uid;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', String(step.uid));
+    },
+    drop: function drop(index) {
+      var _this2 = this;
+      this.move(this.steps.findIndex(function (s) {
+        return s.uid === _this2.dragUid;
+      }), index);
+      this.dragEnd();
+    },
+    dragEnd: function dragEnd() {
+      this.dragReady = this.dragUid = this.overUid = null;
+    },
+    preview: function preview() {
+      var _this3 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+        var response, data, _t;
+        return _regenerator().w(function (_context) {
+          while (1) switch (_context.p = _context.n) {
+            case 0:
+              _this3.previewOpen = true;
+              _this3.previewLoading = true;
+              _this3.previewCode = '';
+              _this3.previewError = '';
+              if (!_this3.tagError) {
+                _context.n = 1;
+                break;
+              }
+              _this3.previewError = _this3.tagError;
+              _this3.previewLoading = false;
+              return _context.a(2);
+            case 1:
+              _context.p = 1;
+              _context.n = 2;
+              return fetch(config.previewUrl, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json',
+                  'X-CSRF-TOKEN': config.csrf
+                },
+                body: JSON.stringify({
+                  name: _this3.name,
+                  file_name: _this3.fullFileName,
+                  tags: _this3.tags.join(' '),
+                  steps: _this3.stepsJson
+                })
+              });
+            case 2:
+              response = _context.v;
+              _context.n = 3;
+              return response.json();
+            case 3:
+              data = _context.v;
+              if (response.ok) {
+                _context.n = 4;
+                break;
+              }
+              _this3.previewError = data.errors ? Object.values(data.errors).flat().join('\n') : data.message || 'Gagal membuat kode.';
+              return _context.a(2);
+            case 4:
+              _this3.previewCode = data.code;
+              _context.n = 6;
+              break;
+            case 5:
+              _context.p = 5;
+              _t = _context.v;
+              _this3.previewError = 'Tidak bisa menghubungi server. Muat ulang halaman lalu coba lagi.';
+            case 6:
+              _context.p = 6;
+              _this3.previewLoading = false;
+              return _context.f(6);
+            case 7:
+              return _context.a(2);
+          }
+        }, _callee, null, [[1, 5, 6, 7]]);
+      }))();
+    }
+  };
+};
 
 /***/ }),
 
