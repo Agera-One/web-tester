@@ -44,18 +44,19 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <a href="{{ route('runs.create') }}" data-turbo="true" class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-xl shadow-md hover:shadow-lg font-semibold text-xs uppercase tracking-widest transition-all">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            Jalankan Test
-                        </a>
-                        <form action="{{ route('tests.sync') }}" method="POST" data-turbo="false" class="inline-block m-0">
-                            @csrf
-                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white rounded-xl shadow-md hover:shadow-lg font-semibold text-xs uppercase tracking-widest transition-all" name="Scan ulang file spec di tests-e2e">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Sinkronisasi
-                            </button>
-                        </form>
-                        <a href="{{ route('tests.create') }}" data-turbo="true" class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-[#112C71] to-[#5B58EB] hover:opacity-95 text-white rounded-xl shadow-md hover:shadow-lg font-semibold text-xs uppercase tracking-widest transition-opacity">
+                        <div class="w-full md:w-64 shrink-0">
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                </span>
+                                <input type="text"
+                                       x-model="searchQuery"
+                                       placeholder="Cari skenario..."
+                                       class="block w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#5B58EB] focus:border-[#5B58EB]">
+                            </div>
+                        </div>
+
+                        <a href="{{ route('test-builders.create') }}" data-turbo="true" class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-[#112C71] to-[#5B58EB] hover:opacity-95 text-white rounded-xl shadow-md hover:shadow-lg font-semibold text-xs uppercase tracking-widest transition-opacity">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                             TAMBAH SKENARIO
                         </a>
@@ -72,22 +73,6 @@
                     @php
                         $modules = $builders->pluck('module')->unique()->filter()->values();
                     @endphp
-
-                    <!-- Tab Filter Modul & Kotak Pencarian -->
-                    <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <!-- Live Search Input -->
-                        <div class="w-full md:w-64 shrink-0">
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                                </span>
-                                <input type="text"
-                                       x-model="searchQuery"
-                                       placeholder="Cari skenario..."
-                                       class="block w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#5B58EB] focus:border-[#5B58EB]">
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- Daftar Test Suites -->
                     <div class="space-y-3">
@@ -128,15 +113,6 @@
 
                                     <!-- Bagian Kanan: Tombol Aksi -->
                                     <div class="flex shrink-0 items-center justify-end gap-2">
-                                        <!-- Tombol Jalankan Suite Ini (Play) -->
-                                        <a href="{{ route('runs.create', ['suite_id' => $builder->id]) }}"
-                                           data-turbo="true"
-                                           class="inline-flex items-center px-2.5 py-1.5 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-xl transition-all border border-emerald-200 dark:border-emerald-800/60 text-xs font-semibold"
-                                           name="Jalankan Skenario Suite Ini">
-                                            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                            Jalankan
-                                        </a>
-
                                         <!-- Tombol Preview (Kustom Skenario Pelanggan) -->
                                         <a href="#"
                                            data-turbo="false"
