@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PreviewTestBuilderRequest;
 use App\Http\Requests\StoreTestBuilderRequest;
+use App\Http\Requests\UpdateTestBuilderRequest;
 use App\Models\TestBuilder;
 use App\Services\SpecGenerator;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 
 class TestBuilderController extends TestCatalogController
@@ -81,24 +81,45 @@ class TestBuilderController extends TestCatalogController
      */
     public function edit(TestBuilder $testBuilder)
     {
-        $filename = $testBuilder->file_name;
-        $path = base_path('tests-e2e/specs/' . $filename);
+        $rawTags = old('tags', $testBuilder->tags);
+        $rawTags = is_array($rawTags) ? implode(' ', $rawTags) : (string) $rawTags;
+        preg_match_all('/[^\s@,\[\]"]+/', $rawTags, $matches);
 
-        if (!File::exists($path)) {
-            return redirect()->route('test-builders.index')->with('error', 'File skenario tidak ditemukan.');
-        }
-
-        $content = File::get($path);
-
-        return view('tests.edit', compact('filename', 'content'));
+        return view('test_builders.edit', [
+            'testBuilder' => $testBuilder,
+            'actions' => config('builder_action'),
+            'builderConfig' => [
+                'actions' => config('builder_action'),
+                'name' => old('name', $testBuilder->name),
+                'fileName' => $testBuilder->file_name,
+                'tags' => array_map(fn ($tag) => '@' . $tag, $matches[0]),
+                'steps' => json_decode((string) old('steps'), true) ?: $testBuilder->steps,
+                'previewUrl' => route('test-builders.preview'),
+                'csrf' => csrf_token(),
+            ],
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateTestBuilderRequest $request, TestBuilder $testBuilder)
     {
-        //
+        // file_name terkunci: abaikan nilai dari form, walaupun readonly diakali
+        $testBuilder->update($request->safe()->except('file_name'));
+
+        // Timpa file .spec.ts yang sama dengan isi terbaru
+        $fileName = $this->specGenerator->saveSpecFile($testBuilder);
+        $syncResult = $this->performSync();
+
+        $message = "Skenario pengujian '{$fileName}' berhasil diperbarui";
+        $message .= $syncResult['success']
+            ? ' dan disinkronkan ke katalog pengujian.'
+            : ', namun sinkronisasi katalog mencatat: ' . $syncResult['message'];
+
+        return redirect()
+            ->route('test-builders.index')
+            ->with($syncResult['success'] ? 'success' : 'warning', $message);
     }
 
     /**
