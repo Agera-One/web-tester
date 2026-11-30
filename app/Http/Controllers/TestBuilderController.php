@@ -71,15 +71,9 @@ class TestBuilderController extends TestCatalogController
 
     public function preview(PreviewTestBuilderRequest $request)
     {
-        //
-    }
+        $builder = (new TestBuilder)->forceFill($request->validated());
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
+        return response()->json(['code' => $this->specGenerator->generate($builder)]);
     }
 
     /**

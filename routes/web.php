@@ -38,6 +38,7 @@ Route::middleware(['auth', 'is_active', 'role:admin,developer,qa'])->group(funct
 
     // Pembuat Skenario
     Route::resource('test-builders', TestBuilderController::class);
+    Route::post('test-builders/preview', [TestBuilderController::class, 'preview'])->name('test-builders.preview');
 
     // Katalog Test Playwright
     Route::get('/tests', [App\Http\Controllers\TestCatalogController::class, 'index'])->name('tests.index');

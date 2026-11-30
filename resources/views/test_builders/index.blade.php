@@ -113,14 +113,6 @@
 
                                     <!-- Bagian Kanan: Tombol Aksi -->
                                     <div class="flex shrink-0 items-center justify-end gap-2">
-                                        <!-- Tombol Preview (Kustom Skenario Pelanggan) -->
-                                        <a href="#"
-                                           data-turbo="false"
-                                           class="p-1.5 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-xl transition-colors border border-blue-200 dark:border-blue-800/60"
-                                           name="Edit Kode Skenario">
-                                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye preview-icon"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
-                                        </a>
-
                                         <!-- Tombol Edit (Kustom Skenario Pelanggan) -->
                                         <a href="{{ route('test-builders.edit', $builder) }}"
                                            data-turbo="false"
