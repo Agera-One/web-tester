@@ -30,6 +30,9 @@ class SpecGenerator
 
         $body = implode("\n", $lines);
 
+        $tags = array_map(fn ($tag) => '@' . $tag, (array) $b->tags);
+        $title = $this->toSingleQuotedJsString(trim($b->name . ' ' . implode(' ', $tags)));
+
         return <<<TS
 // File ini dibuat otomatis oleh Pembuat Skenario. Jangan diedit manual.
 import { test, expect } from '@playwright/test';
@@ -37,7 +40,7 @@ import { login, waitForLoading, fillSelect2 } from '../utils/helpers';
 
 const baseUrl = process.env.BASE_URL || '';
 
-test('{$b->name} {$b->tags}', async ({ page }) => {
+test({$title}, async ({ page }) => {
 {$body}
 });
 TS;
@@ -70,7 +73,7 @@ TS;
         $json = json_encode($text, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $inner = substr($json, 1, -1);
         $inner = str_replace(['\"', "'"], ['"', "\\'"], $inner);
-        
+
         return "'" . $inner . "'";
     }
 
@@ -79,12 +82,13 @@ TS;
         $cleanFileName = $this->sanitizeFileName($b->file_name);
         $path = base_path('tests-e2e/specs/' . $cleanFileName);
 
+        File::ensureDirectoryExists(dirname($path));
         File::put($path, $this->generate($b));
 
-        return $path;
+        return $cleanFileName;
     }
 
-    private function sanitizeFileName(string $rawName): string
+    public function sanitizeFileName(string $rawName): string
     {
         $base = Str::before(basename($rawName), '.');
         $slug = Str::replaceStart('builder-', '', Str::slug($base));
