@@ -122,7 +122,6 @@ class TestBuilderController extends TestCatalogController
 
         return redirect()
             ->to($this->backUrl($request))
-            ->route('test-builders.index')
             ->with($syncResult['success'] ? 'success' : 'warning', $message);
     }
 
