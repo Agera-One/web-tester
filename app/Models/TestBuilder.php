@@ -20,4 +20,9 @@ class TestBuilder extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public static function isBuilderFile(string $path): bool
+    {
+        return str_starts_with(strtolower(basename($path)), 'builder-');
+    }
 }
