@@ -22,7 +22,10 @@ class TestCatalogController extends Controller
 
             $suite->edit_url = match (true) {
                 ! $suite->is_builder        => route('tests.edit', ['file' => $suite->title]),
-                $builderIds->has($fileName) => route('test-builders.edit', $builderIds[$fileName]),
+                $builderIds->has($fileName) => route('test-builders.edit', [
+                    'test_builder'  => $builderIds[$fileName],
+                    'from'          => 'catalog',
+                ]),
                 default                     => null,
             };
         });

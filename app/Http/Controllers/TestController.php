@@ -77,7 +77,10 @@ class TestController extends TestCatalogController
 
             abort_if(! $builder, 403, 'File builder tidak boleh diedit manual.');
 
-            return redirect()->route('test-builders.edit', $builder);
+            return redirect()->route('test-builders.edit', [
+                'test_builder' => $builder,
+                'from' => 'catalog',
+            ]);
         }
 
         $content = File::get($path);
