@@ -33,19 +33,13 @@ return [
 
     'fill' => [
         'label'    => 'Isi kolom',
-        'fields'   => [
-            'label' => 'Label kolom',
-            'value' => 'Isi',
-        ],
-        'template' => "await page.getByLabel({label}).fill({value});",
+        'fields'   => ['id' => 'ID kolom', 'value' => 'Isi'],
+        'template' => "await page.locator({id}).fill({value});",
     ],
 
     'select' => [
         'label'    => 'Pilih dropdown',
-        'fields'   => [
-            'label'  => 'Label kolom',
-            'option' => 'Pilihan',
-        ],
+        'fields'   => ['label'  => 'Label kolom', 'option' => 'Pilihan'],
         'template' => "await page.getByLabel({label}).selectOption({ label: {option} });",
     ],
 
@@ -65,5 +59,29 @@ return [
         'label'    => 'Jeda',
         'fields'   => ['seconds' => 'Detik'],
         'template' => "await page.waitForTimeout({seconds});",
+    ],
+
+    'select2' => [
+        'label'    => 'Pilih Select2',
+        'fields'   => ['selector' => 'Selector (contoh #supplier)', 'search' => 'Teks yang dicari'],
+        'template' => "await fillSelect2(page, {selector}, {search});",
+    ],
+
+    'pickFromModal' => [
+        'label'    => 'Pilih dari modal tabel',
+        'fields'   => ['modal' => 'Nama modal (judul)', 'row' => 'Baris ke- (mulai dari 1)'],
+        'template' => "await page.locator('.modal:visible', { hasText: {modal} }).locator('tbody tr').nth({row}).locator('button, a.btn, input[type=button]').first().click();",
+    ],
+
+    'closeSuccessPopup' => [
+        'label'    => 'Tutup popup sukses',
+        'fields'   => [],
+        'template' => "await page.locator('.swal2-popup:visible, .swal-modal:visible, .sweet-alert:visible').getByRole('button', { name: 'OK' }).click();",
+    ],
+
+    'saveVariable' => [
+        'label'    => 'Simpan nilai ke variabel',
+        'fields'   => ['variable' => 'Nama variabel (contoh noPo)', 'label' => 'Label kolom'],
+        'template' => "const {variable} = await page.getByLabel({label}).inputValue();",
     ],
 ];
