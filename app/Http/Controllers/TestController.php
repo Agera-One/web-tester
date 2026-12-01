@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\TestBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 
@@ -71,12 +72,26 @@ class TestController extends TestCatalogController
             return redirect()->route('tests.index')->with('error', 'File skenario tidak ditemukan.');
         }
 
+        if (TestBuilder::isBuilderFile($filename)) {
+            $builder = TestBuilder::where('file_name', $filename)->first();
+
+            abort_if(! $builder, 403, 'File builder tidak boleh diedit manual.');
+
+            return redirect()->route('test-builders.edit', $builder);
+        }
+
         $content = File::get($path);
         return view('tests.edit', compact('filename', 'content'));
     }
 
     public function update(Request $request)
     {
+        abort_if(
+            TestBuilder::isBuilderFile((string) $request->input('file')),
+            403,
+            'File builder tidak boleh diedit manual.'
+        );
+
         $filename = $request->input('file');
         $path = base_path('tests-e2e/specs/' . $filename);
 
