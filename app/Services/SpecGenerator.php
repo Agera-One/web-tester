@@ -8,24 +8,64 @@ use Illuminate\Support\Str;
 
 class SpecGenerator
 {
+    private const RESERVED_NAMES = [
+        'page', 'baseUrl', 'test', 'expect', 'login', 'waitForLoading', 'fillSelect2',
+        'process', 'Date', 'waktu', 'await', 'async', 'break', 'case', 'catch', 'class', 'const',
+        'continue', 'debugger', 'default', 'delete', 'do', 'else', 'enum', 'export',
+        'extends', 'false', 'finally', 'for', 'function', 'if', 'implements', 'import',
+        'in', 'instanceof', 'interface', 'let', 'new', 'null', 'package', 'private',
+        'protected', 'public', 'return', 'static', 'super', 'switch', 'this', 'throw',
+        'true', 'try', 'typeof', 'var', 'void', 'while', 'with', 'yield', 'arguments', 'eval',
+    ];
+
     public function generate(TestBuilder $b): string
     {
         $lines = [];
+        $variables = [];
+        $declared = [];
 
         foreach ($b->steps as $step) {
-            $action = $step['action'];
-            $config = config('builder_action.' . $action);
-            $template = $config['template'];
+            $config = config('builder_action.' . $step['action']);
 
-            $fields = array_diff_key($step, ['action' => true]);
-
-            foreach ($fields as $key => $value) {
-                $placeholder = '{' . $key . '}';
-                $replacement = $this->formatValue($key, $value);
-                $template = str_replace($placeholder, $replacement,$template);
+            if ($config === null) {
+                throw new \InvalidArgumentException("Aksi tidak dikenal: {$step['action']}");
             }
 
-            $lines[] = '    ' . $template;
+            $replacements = [];
+            $newVariable = null;
+
+            // Hanya kolom yang terdaftar di config yang diproses
+            foreach (array_keys($config['fields']) as $key) {
+                $value = (string) ($step[$key] ?? '');
+
+                if ($key === 'variable') {
+                    $name = $this->toVariableName($value);
+                    $jsName = $name;
+
+                    // const tidak boleh dideklarasikan dua kali: noPo, noPo2, dst.
+                    for ($i = 2; in_array($jsName, $declared, true); $i++) {
+                        $jsName = $name . $i;
+                    }
+
+                    $newVariable = [$name, $jsName];
+                    $replacements['{variable}'] = $jsName;
+
+                    continue;
+                }
+
+                $replacements['{' . $key . '}'] = $this->formatValue($key, $value, $variables);
+            }
+
+            // strtr mengganti semua placeholder sekaligus, sehingga isian pengguna
+            // yang berisi "{value}" dsb. tidak ikut diganti lagi
+            $lines[] = '    ' . strtr($config['template'], $replacements);
+
+            // Daftarkan setelah barisnya dibuat, agar baru bisa dipakai langkah berikutnya
+            if ($newVariable !== null) {
+                [$name, $jsName] = $newVariable;
+                $variables[$name] = $jsName;
+                $declared[] = $jsName;
+            }
         }
 
         $body = implode("\n", $lines);
@@ -46,26 +86,82 @@ test({$title}, async ({ page }) => {
 TS;
     }
 
-    private function formatValue(string $key, mixed $value): string
+    private function formatValue(string $key, string $value, array $variables): string
     {
         if ($key === 'seconds') {
             return (string) (int) round((float) $value * 1000);
         }
 
-        $parts = explode('{waktu}', (string) $value);
+        if ($key === 'row') {
+            // Pengguna menghitung dari 1, nth() di Playwright dari 0
+            return (string) max(0, (int) $value - 1);
+        }
+
+        $parts = preg_split('/(\{[^{}]+\})/', $value, -1, PREG_SPLIT_DELIM_CAPTURE);
         $expressions = [];
+        $literal = '';
 
-        foreach ($parts as $index => $part) {
-            if ($part !== '') {
-                $expressions[] = $this->toSingleQuotedJsString($part);
+        foreach ($parts as $part) {
+            $expression = $this->toExpression($part, $variables);
+
+            if ($expression === null) {
+                $literal .= $part;
+
+                continue;
             }
 
-            if ($index < count($parts) - 1) {
-                $expressions[] = 'Date.now()';
+            if ($literal !== '') {
+                $expressions[] = $this->toSingleQuotedJsString($literal);
+                $literal = '';
             }
+
+            $expressions[] = $expression;
+        }
+
+        if ($literal !== '') {
+            $expressions[] = $this->toSingleQuotedJsString($literal);
+        }
+
+        if ($expressions === []) {
+            return "''";
+        }
+
+        // fill() dkk. butuh string, sedangkan Date.now() menghasilkan angka
+        if ($expressions === ['Date.now()']) {
+            return 'String(Date.now())';
         }
 
         return implode(' + ', $expressions);
+    }
+
+    /** Ubah {waktu} atau {namaVariabel} menjadi kode. Null berarti teks biasa. */
+    private function toExpression(string $part, array $variables): ?string
+    {
+        if (!preg_match('/^\{([^{}]+)\}$/', $part, $match)) {
+            return null;
+        }
+
+        if ($match[1] === 'waktu') {
+            return 'Date.now()';
+        }
+
+        return $variables[$this->toVariableName($match[1])] ?? null;
+    }
+
+    /** Nama variabel tidak bisa di-json_encode, jadi disaring ketat di sini. */
+    private function toVariableName(string $raw): string
+    {
+        $name = Str::camel(trim(preg_replace('/[^A-Za-z0-9_]+/', ' ', $raw)));
+
+        if ($name === '') {
+            return 'nilai';
+        }
+
+        if (ctype_digit($name[0])) {
+            return 'nilai' . $name;
+        }
+
+        return in_array($name, self::RESERVED_NAMES, true) ? $name . 'Value' : $name;
     }
 
     private function toSingleQuotedJsString(string $text): string
@@ -93,7 +189,8 @@ TS;
         $base = Str::before(basename($rawName), '.');
         $slug = Str::replaceStart('builder-', '', Str::slug($base));
 
-        if (empty($slug)) {$slug = 'skenario-' . time();
+        if (empty($slug)) {
+            $slug = 'skenario-' . time();
         }
 
         return 'builder-' . $slug . '.spec.ts';
