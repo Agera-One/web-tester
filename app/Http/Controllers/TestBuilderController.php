@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateTestBuilderRequest;
 use App\Models\TestBuilder;
 use App\Services\SpecGenerator;
 use Illuminate\Support\Facades\File;
+use Illuminate\Http\Request;
 
 class TestBuilderController extends TestCatalogController
 {
@@ -79,23 +80,25 @@ class TestBuilderController extends TestCatalogController
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(TestBuilder $testBuilder)
+    public function edit(Request $request, TestBuilder $testBuilder)
     {
+        $backUrl = $this->backUrl($request);
         $rawTags = old('tags', $testBuilder->tags);
         $rawTags = is_array($rawTags) ? implode(' ', $rawTags) : (string) $rawTags;
         preg_match_all('/[^\s@,\[\]"]+/', $rawTags, $matches);
 
         return view('test_builders.edit', [
-            'testBuilder' => $testBuilder,
-            'actions' => config('builder_action'),
+            'backUrl'       => $backUrl,
+            'testBuilder'   => $testBuilder,
+            'actions'       => config('builder_action'),
             'builderConfig' => [
-                'actions' => config('builder_action'),
-                'name' => old('name', $testBuilder->name),
-                'fileName' => $testBuilder->file_name,
-                'tags' => array_map(fn ($tag) => '@' . $tag, $matches[0]),
-                'steps' => json_decode((string) old('steps'), true) ?: $testBuilder->steps,
-                'previewUrl' => route('test-builders.preview'),
-                'csrf' => csrf_token(),
+                'actions'       => config('builder_action'),
+                'name'          => old('name', $testBuilder->name),
+                'fileName'      => $testBuilder->file_name,
+                'tags'          => array_map(fn ($tag) => '@' . $tag, $matches[0]),
+                'steps'         => json_decode((string) old('steps'), true) ?: $testBuilder->steps,
+                'previewUrl'    => route('test-builders.preview'),
+                'csrf'          => csrf_token(),
             ],
         ]);
     }
@@ -118,6 +121,7 @@ class TestBuilderController extends TestCatalogController
             : ', namun sinkronisasi katalog mencatat: ' . $syncResult['message'];
 
         return redirect()
+            ->to($this->backUrl($request))
             ->route('test-builders.index')
             ->with($syncResult['success'] ? 'success' : 'warning', $message);
     }
@@ -137,5 +141,12 @@ class TestBuilderController extends TestCatalogController
         }
 
         return redirect()->route('test-builders.index')->with('error', 'Skenario gagal dihapus.');
+    }
+
+    private function backUrl(Request $request)
+    {
+        return $request->query('from') === 'catalog'
+            ? route('tests.index')
+            : route('test-builders.index');
     }
 }

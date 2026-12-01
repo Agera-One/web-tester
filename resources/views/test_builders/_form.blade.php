@@ -160,7 +160,7 @@
 
         {{-- Footer --}}
         <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-6 dark:border-slate-800/60">
-            <a href="{{ route('test-builders.index') }}" class="px-2 text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200">Batal</a>
+            <a href="{{ $backUrl ?? route('test-builders.index') }}" class="px-2 text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200">Batal</a>
             <button type="button" @click="preview()" :disabled="previewLoading" class="{{ $secondaryButton }}">Lihat Kode</button>
             <button type="submit" class="inline-flex h-10 items-center rounded-xl bg-gradient-to-r from-[#112C71] to-[#5B58EB] px-5 text-xs font-semibold uppercase tracking-widest text-white shadow-md hover:opacity-95">
                 {{ $isEdit ? 'Simpan Perubahan' : 'Simpan' }}
