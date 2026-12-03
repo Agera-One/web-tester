@@ -1,4 +1,9 @@
 {{-- Form bersama untuk create dan edit. Butuh: $actions, $builderConfig, $formAction. Opsional: $isEdit --}}
+@push('head')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/drawflow@0.0.60/dist/drawflow.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/drawflow@0.0.60/dist/drawflow.min.js"></script>
+@endpush
+
 @php
     $isEdit = $isEdit ?? false;
 
@@ -9,7 +14,7 @@
 @endphp
 
 <div class="sk px-4 py-6 text-slate-800 dark:text-slate-200 sm:px-6 lg:px-8" x-data="skenarioBuilder({{ \Illuminate\Support\Js::from($builderConfig) }})">
-    <form method="POST" action="{{ $formAction }}"
+    <form method="POST" action="{{ $formAction }}" @submit="handleSubmit($event)"
           style="max-width: 60rem;"
           class="mx-auto w-full space-y-5 rounded-2xl border border-slate-100 bg-white p-6 shadow-xl dark:border-slate-800/60 dark:bg-[#0A1930] sm:p-8">
         @if ($errors->any())
@@ -78,12 +83,39 @@
 
         {{-- Langkah --}}
         <section>
-            <div class="mb-3">
-                <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Langkah-Langkah Skenario</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Seret untuk mengatur ulang</p>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Langkah-Langkah Skenario</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400"
+                       x-text="mode === 'flow' ? 'Susun kotak dari atas ke bawah, lalu hubungkan panahnya' : 'Seret untuk mengatur ulang'">Seret untuk mengatur ulang</p>
+                </div>
+
+                <div class="sk-mode-switch" role="group" aria-label="Mode tampilan langkah">
+                    <button type="button" @click="setMode('list')" :class="{ 'is-active': mode === 'list' }"
+                            :aria-pressed="mode === 'list'" class="sk-mode-btn">
+                        <svg class="sk-mode-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+                        </svg>
+                        Tampilan Daftar
+                    </button>
+                    <button type="button" @click="setMode('flow')" :class="{ 'is-active': mode === 'flow' }"
+                            :aria-pressed="mode === 'flow'" class="sk-mode-btn">
+                        <svg class="sk-mode-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="9" y="3" width="6" height="5" rx="1" />
+                            <rect x="3" y="16" width="6" height="5" rx="1" />
+                            <rect x="15" y="16" width="6" height="5" rx="1" />
+                            <path stroke-linecap="round" d="M12 8v4M6 16v-2h12v2" />
+                        </svg>
+                        Diagram Flow
+                    </button>
+                </div>
             </div>
 
-            <div class="sk-steps">
+            <p x-show="flowError" x-ref="flowError" x-text="flowError" role="alert" style="display: none;"
+               class="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"></p>
+
+            <div x-show="mode === 'list'">
+                <div class="sk-steps">
                 <template x-for="(step, index) in steps" :key="step.uid">
                     <div data-generated
                          :draggable="dragReady === step.uid"
@@ -156,6 +188,34 @@
                     class="sk-add flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 py-2 text-sm font-medium text-slate-600 hover:border-[#5B58EB] hover:text-[#5B58EB] dark:border-slate-600 dark:text-slate-300">
                 <span class="text-lg leading-none" aria-hidden="true">+</span> Tambah Langkah
             </button>
+            </div>
+
+            <div x-show="mode === 'flow'" style="display: none;">
+                <div class="sk-flow-wrap">
+                    <div x-ref="flowCanvas" data-flow-canvas class="sk-flow-canvas"
+                         @input="handleFlowInput($event)"
+                         @change="handleFlowChange($event)"
+                         @click="handleFlowClick($event)"></div>
+
+                    <div class="sk-flow-toolbar">
+                        <button type="button" class="sk-flow-tool sk-flow-tool-primary" @click="addFlowStep()">
+                            <span aria-hidden="true">+</span> Tambah Langkah
+                        </button>
+                        <span class="sk-flow-tool-divider" aria-hidden="true"></span>
+                        <button type="button" class="sk-flow-tool" @click="zoomFlowIn()" aria-label="Zoom in" title="Zoom in">+</button>
+                        <button type="button" class="sk-flow-tool" @click="zoomFlowOut()" aria-label="Zoom out" title="Zoom out">&minus;</button>
+                        <button type="button" class="sk-flow-tool" @click="resetFlowZoom()" aria-label="Reset zoom ke 100%" title="Reset zoom ke 100%">100%</button>
+                        <button type="button" class="sk-flow-tool" @click="autoLayoutFlow()" title="Rapikan posisi node">
+                            Rapikan Posisi
+                        </button>
+                    </div>
+                </div>
+
+                <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                    Alur harus satu jalur lurus dari langkah pertama sampai terakhir. Setiap kotak hanya punya satu panah masuk dan satu panah keluar.
+                    <span x-show="flowReady && !flowError" class="font-semibold text-teal-600 dark:text-teal-400">&check; Alur valid</span>
+                </p>
+            </div>
         </section>
 
         {{-- Footer --}}
