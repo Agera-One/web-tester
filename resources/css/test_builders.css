@@ -30,3 +30,360 @@
     .sk .sk-action { width: 12.5rem; }
     .sk .sk-fields.sk-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Mode switcher (Daftar <-> Diagram Flow)                                     */
+/* -------------------------------------------------------------------------- */
+
+.sk .sk-mode-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 9999px;
+    background: #f1f5f9;
+}
+
+.dark .sk .sk-mode-switch {
+    border-color: #1e293b;
+    background: #0f172a;
+}
+
+.sk .sk-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem .85rem;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: #64748b;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+
+.sk .sk-mode-btn:hover { color: #334155; }
+.dark .sk .sk-mode-btn { color: #94a3b8; }
+.dark .sk .sk-mode-btn:hover { color: #e2e8f0; }
+
+.sk .sk-mode-btn.is-active {
+    background: linear-gradient(135deg, #112c71, #5b58eb);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(91, 88, 235, .32);
+}
+
+.sk .sk-mode-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Diagram Flow: kanvas, toolbar, node, dan koneksi                            */
+/* -------------------------------------------------------------------------- */
+
+.sk .sk-flow-panel { margin-top: .25rem; }
+
+.sk .sk-flow-wrap {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+    border-radius: .75rem;
+    background: #0d1322;
+}
+
+.sk .sk-flow-canvas {
+    width: 100%;
+    height: 34rem;
+    background-color: #0d1322;
+    background-image: radial-gradient(circle, #1e293b 1.15px, transparent 1.15px);
+    background-size: 22px 22px;
+}
+
+.sk .sk-flow-canvas.parent-drawflow { background-color: #0d1322; }
+.sk .sk-flow-canvas .sk-flow-surface { width: 100%; height: 100%; }
+.sk .sk-flow-canvas .drawflow { background: transparent; }
+
+/* Floating toolbar */
+.sk .sk-flow-toolbar {
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    max-width: calc(100% - 1.5rem);
+    padding: .4rem;
+    border: 1px solid rgba(51, 65, 85, .7);
+    border-radius: .75rem;
+    background: rgba(15, 23, 42, .82);
+    box-shadow: 0 12px 32px rgba(2, 6, 23, .45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.sk .sk-flow-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 .6rem;
+    border: 1px solid rgba(51, 65, 85, .75);
+    border-radius: .5rem;
+    background: rgba(30, 41, 59, .9);
+    color: #cbd5e1;
+    font-size: .7rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.sk .sk-flow-tool:hover {
+    border-color: rgba(99, 102, 241, .7);
+    background: rgba(99, 102, 241, .18);
+    color: #fff;
+}
+
+.sk .sk-flow-tool-primary {
+    border-color: rgba(99, 102, 241, .65);
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #fff;
+}
+
+.sk .sk-flow-tool-primary:hover {
+    background: linear-gradient(135deg, #4338ca, #4f46e5);
+}
+
+.sk .sk-flow-tool-divider {
+    width: 1px;
+    height: 1.35rem;
+    margin: 0 .15rem;
+    background: rgba(71, 85, 105, .8);
+}
+
+/* Node langkah */
+.sk .sk-flow-canvas .drawflow .drawflow-node {
+    width: 21rem;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid #2a364f;
+    border-radius: .5rem;
+    background: #161e31;
+    color: #f8fafc;
+    box-shadow: 0 14px 34px rgba(2, 6, 23, .5);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.sk .sk-flow-canvas .drawflow .drawflow-node:hover { cursor: move; }
+
+.sk .sk-flow-canvas .drawflow .drawflow-node.selected {
+    border-color: #6366f1;
+    background: #161e31;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, .4), 0 18px 40px rgba(2, 6, 23, .55);
+}
+
+.sk .sk-flow-canvas .drawflow .drawflow-node .drawflow_content_node {
+    width: 100%;
+    display: block;
+}
+
+.sk .sk-flow-node { width: 100%; }
+
+.sk .sk-flow-head {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .55rem .65rem;
+    border-bottom: 1px solid #1e293b;
+    border-radius: .5rem .5rem 0 0;
+    background: rgba(11, 17, 32, .65);
+}
+
+.sk .sk-flow-number {
+    flex: none;
+    padding: .18rem .42rem;
+    border: 1px solid rgba(99, 102, 241, .28);
+    border-radius: .375rem;
+    background: rgba(99, 102, 241, .12);
+    color: #a5b4fc;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.sk .sk-flow-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 2rem;
+    padding: 0 .5rem;
+    border: 1px solid #2a364f;
+    border-radius: .5rem;
+    background: #0b1120;
+    color: #f8fafc;
+    font-size: .75rem;
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.sk .sk-flow-select:focus {
+    border-color: #6366f1;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, .22);
+}
+
+.sk .sk-flow-delete {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0;
+    border: 0;
+    border-radius: .375rem;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.sk .sk-flow-delete:hover {
+    background: rgba(244, 63, 94, .12);
+    color: #fb7185;
+}
+
+.sk .sk-flow-delete svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.sk .sk-flow-body {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    padding: .7rem;
+}
+
+.sk .sk-flow-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .55rem;
+}
+
+.sk .sk-flow-fields.sk-flow-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.sk .sk-flow-field { display: block; min-width: 0; }
+
+.sk .sk-flow-field > span {
+    display: block;
+    margin-bottom: .25rem;
+    color: #94a3b8;
+    font-size: .64rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.sk .sk-flow-input {
+    width: 100%;
+    height: 2rem;
+    padding: 0 .55rem;
+    border: 1px solid #2a364f;
+    border-radius: .5rem;
+    background: #0b1120;
+    color: #f8fafc;
+    font-size: .75rem;
+}
+
+.sk .sk-flow-input::placeholder { color: #64748b; }
+
+.sk .sk-flow-input:focus {
+    border-color: #6366f1;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, .22);
+}
+
+.sk .sk-flow-input[type="number"] { color-scheme: dark; }
+
+.sk .sk-flow-login {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+}
+
+.sk .sk-flow-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: .3rem .6rem;
+    border: 1px solid rgba(15, 118, 110, .5);
+    border-radius: .375rem;
+    background: rgba(19, 78, 74, .6);
+    color: #5eead4;
+    font-size: .7rem;
+    font-weight: 500;
+}
+
+.sk .sk-flow-empty {
+    margin: 0;
+    color: #64748b;
+    font-size: .7rem;
+}
+
+/* Port koneksi */
+.sk .sk-flow-canvas .drawflow .drawflow-node .input,
+.sk .sk-flow-canvas .drawflow .drawflow-node .output {
+    position: absolute;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    border: 2px solid #161e31;
+    background: #6366f1;
+    transform: translateX(-50%);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.sk .sk-flow-canvas .drawflow .drawflow-node .input { top: -7px; }
+
+.sk .sk-flow-canvas .drawflow .drawflow-node .output {
+    right: auto;
+    top: auto;
+    bottom: -7px;
+}
+
+.sk .sk-flow-canvas .drawflow .drawflow-node .input:hover,
+.sk .sk-flow-canvas .drawflow .drawflow-node .output:hover {
+    transform: translateX(-50%) scale(1.25);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, .22);
+}
+
+/* Garis koneksi */
+.sk .sk-flow-canvas .drawflow .connection .main-path {
+    fill: none;
+    stroke: #6366f1;
+    stroke-width: 2.5px;
+    filter: drop-shadow(0 0 4px rgba(99, 102, 241, .55));
+}
+
+.sk .sk-flow-canvas .drawflow .connection .main-path:hover { stroke: #818cf8; }
+.sk .sk-flow-canvas .drawflow .connection .main-path.selected { stroke: #a5b4fc; }
+
+.sk .sk-flow-canvas .drawflow .connection .point {
+    stroke: #818cf8;
+    fill: #6366f1;
+}
+
+.sk .sk-flow-canvas .drawflow .connection .point.selected,
+.sk .sk-flow-canvas .drawflow .connection .point:hover { fill: #a5b4fc; }
+
+.sk .sk-flow-canvas .drawflow .drawflow-delete { display: none !important; }
