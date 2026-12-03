@@ -6510,6 +6510,7 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 var _excluded = ["uid"];
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
@@ -6533,6 +6534,54 @@ function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" 
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 window.skenarioBuilder = function (config) {
   var uid = 0;
+  var flowEditor = null;
+  var flowApplying = false;
+  var flowPositions = {};
+  var flowUidToNode = {};
+  var flowNodeToUid = {};
+  var drawflowLoader = null;
+  var DRAWFLOW_JS = 'https://cdn.jsdelivr.net/npm/drawflow@0.0.60/dist/drawflow.min.js';
+  var FLOW_STEP_GAP = 230;
+  function ensureDrawflow() {
+    if (window.Drawflow) return Promise.resolve(window.Drawflow);
+    if (drawflowLoader) return drawflowLoader;
+    drawflowLoader = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = DRAWFLOW_JS;
+      script.async = true;
+      script.dataset.drawflowLoader = 'true';
+      script.onload = function () {
+        return window.Drawflow ? resolve(window.Drawflow) : reject(new Error('Library Drawflow tidak tersedia.'));
+      };
+      script.onerror = function () {
+        return reject(new Error('Gagal memuat library Drawflow. Periksa koneksi internet lalu muat ulang halaman.'));
+      };
+      document.head.appendChild(script);
+    })["catch"](function (error) {
+      drawflowLoader = null;
+      throw error;
+    });
+    return drawflowLoader;
+  }
+  function escapeHtml(value) {
+    return String(value !== null && value !== void 0 ? value : '').replace(/[&<>"']/g, function (character) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[character];
+    });
+  }
+  function inputConnections(node) {
+    var _node$inputs;
+    return (node === null || node === void 0 || (_node$inputs = node.inputs) === null || _node$inputs === void 0 || (_node$inputs = _node$inputs.input_1) === null || _node$inputs === void 0 ? void 0 : _node$inputs.connections) || [];
+  }
+  function outputConnections(node) {
+    var _node$outputs;
+    return (node === null || node === void 0 || (_node$outputs = node.outputs) === null || _node$outputs === void 0 || (_node$outputs = _node$outputs.output_1) === null || _node$outputs === void 0 ? void 0 : _node$outputs.connections) || [];
+  }
   return {
     actions: config.actions,
     name: config.name || '',
@@ -6546,17 +6595,27 @@ window.skenarioBuilder = function (config) {
     dragReady: null,
     dragUid: null,
     overUid: null,
+    mode: 'list',
+    flowReady: false,
+    flowError: '',
     previewOpen: false,
     previewLoading: false,
     previewCode: '',
     previewError: '',
     init: function init() {
-      // Buang baris hasil x-for sebelum Turbo menyimpan cache, supaya tidak dobel.
+      var _this = this;
       var root = this.$root;
       document.addEventListener('turbo:before-cache', function () {
         root.querySelectorAll('[data-generated]').forEach(function (el) {
           return el.remove();
         });
+        var canvas = root.querySelector('[data-flow-canvas]');
+        if (canvas) canvas.innerHTML = '';
+        flowEditor = null;
+        flowPositions = {};
+        flowUidToNode = {};
+        flowNodeToUid = {};
+        _this.flowReady = false;
       }, {
         once: true
       });
@@ -6572,7 +6631,6 @@ window.skenarioBuilder = function (config) {
         return step;
       }));
     },
-    // Setiap tag wajib diawali @, boleh dipisah spasi atau langsung menyambung.
     get tagError() {
       return /^\s*(@[^@\s'\\]+\s*)*$/.test(this.tagText) ? '' : 'Tag tidak valid. Awali setiap tag dengan @, contoh: @smoke @purchasing';
     },
@@ -6621,12 +6679,12 @@ window.skenarioBuilder = function (config) {
       this.steps.splice(to, 0, step);
     },
     moveByKey: function moveByKey(index, offset) {
-      var _this = this;
+      var _this2 = this;
       var id = this.steps[index].uid;
       this.move(index, index + offset);
       this.$nextTick(function () {
-        var _this$$root$querySele;
-        return (_this$$root$querySele = _this.$root.querySelector("[data-handle=\"".concat(id, "\"]"))) === null || _this$$root$querySele === void 0 ? void 0 : _this$$root$querySele.focus();
+        var _this2$$root$querySel;
+        return (_this2$$root$querySel = _this2.$root.querySelector("[data-handle=\"".concat(id, "\"]"))) === null || _this2$$root$querySel === void 0 ? void 0 : _this2$$root$querySel.focus();
       });
     },
     dragStart: function dragStart(event, step) {
@@ -6635,36 +6693,62 @@ window.skenarioBuilder = function (config) {
       event.dataTransfer.setData('text/plain', String(step.uid));
     },
     drop: function drop(index) {
-      var _this2 = this;
+      var _this3 = this;
       this.move(this.steps.findIndex(function (s) {
-        return s.uid === _this2.dragUid;
+        return s.uid === _this3.dragUid;
       }), index);
       this.dragEnd();
     },
     dragEnd: function dragEnd() {
       this.dragReady = this.dragUid = this.overUid = null;
     },
+    handleSubmit: function handleSubmit(event) {
+      var _this4 = this;
+      if (this.mode === 'flow' && !this.commitFlowOrder()) {
+        event.preventDefault();
+        this.$nextTick(function () {
+          var _this4$$refs$flowErro;
+          return (_this4$$refs$flowErro = _this4.$refs.flowError) === null || _this4$$refs$flowErro === void 0 ? void 0 : _this4$$refs$flowErro.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+          });
+        });
+        return;
+      }
+      var input = event.target.querySelector('input[name="steps"]');
+      if (input) input.value = this.stepsJson;
+    },
     preview: function preview() {
-      var _this3 = this;
+      var _this5 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
         var response, data, _t;
         return _regenerator().w(function (_context) {
           while (1) switch (_context.p = _context.n) {
             case 0:
-              _this3.previewOpen = true;
-              _this3.previewLoading = true;
-              _this3.previewCode = '';
-              _this3.previewError = '';
-              if (!_this3.tagError) {
+              if (!(_this5.mode === 'flow' && !_this5.commitFlowOrder())) {
                 _context.n = 1;
                 break;
               }
-              _this3.previewError = _this3.tagError;
-              _this3.previewLoading = false;
+              _this5.previewOpen = true;
+              _this5.previewLoading = false;
+              _this5.previewCode = '';
+              _this5.previewError = _this5.flowError || 'Alur diagram belum valid.';
               return _context.a(2);
             case 1:
-              _context.p = 1;
-              _context.n = 2;
+              _this5.previewOpen = true;
+              _this5.previewLoading = true;
+              _this5.previewCode = '';
+              _this5.previewError = '';
+              if (!_this5.tagError) {
+                _context.n = 2;
+                break;
+              }
+              _this5.previewError = _this5.tagError;
+              _this5.previewLoading = false;
+              return _context.a(2);
+            case 2:
+              _context.p = 2;
+              _context.n = 3;
               return fetch(config.previewUrl, {
                 method: 'POST',
                 headers: {
@@ -6673,41 +6757,605 @@ window.skenarioBuilder = function (config) {
                   'X-CSRF-TOKEN': config.csrf
                 },
                 body: JSON.stringify({
-                  name: _this3.name,
-                  file_name: _this3.fullFileName,
-                  tags: _this3.tags.join(' '),
-                  steps: _this3.stepsJson
+                  name: _this5.name,
+                  file_name: _this5.fullFileName,
+                  tags: _this5.tags.join(' '),
+                  steps: _this5.stepsJson
                 })
               });
-            case 2:
-              response = _context.v;
-              _context.n = 3;
-              return response.json();
             case 3:
+              response = _context.v;
+              _context.n = 4;
+              return response.json();
+            case 4:
               data = _context.v;
               if (response.ok) {
-                _context.n = 4;
+                _context.n = 5;
                 break;
               }
-              _this3.previewError = data.errors ? Object.values(data.errors).flat().join('\n') : data.message || 'Gagal membuat kode.';
+              _this5.previewError = data.errors ? Object.values(data.errors).flat().join('\n') : data.message || 'Gagal membuat kode.';
               return _context.a(2);
-            case 4:
-              _this3.previewCode = data.code;
-              _context.n = 6;
-              break;
             case 5:
-              _context.p = 5;
-              _t = _context.v;
-              _this3.previewError = 'Tidak bisa menghubungi server. Muat ulang halaman lalu coba lagi.';
+              _this5.previewCode = data.code;
+              _context.n = 7;
+              break;
             case 6:
               _context.p = 6;
-              _this3.previewLoading = false;
-              return _context.f(6);
+              _t = _context.v;
+              _this5.previewError = 'Tidak bisa menghubungi server. Muat ulang halaman lalu coba lagi.';
             case 7:
+              _context.p = 7;
+              _this5.previewLoading = false;
+              return _context.f(7);
+            case 8:
               return _context.a(2);
           }
-        }, _callee, null, [[1, 5, 6, 7]]);
+        }, _callee, null, [[2, 6, 7, 8]]);
       }))();
+    },
+    /* ------------------------------------------------------------------ *
+     * Diagram Flow (Drawflow)
+     * ------------------------------------------------------------------ */
+    setMode: function setMode(mode) {
+      var _this6 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+        return _regenerator().w(function (_context2) {
+          while (1) switch (_context2.n) {
+            case 0:
+              if (!(mode === _this6.mode)) {
+                _context2.n = 1;
+                break;
+              }
+              return _context2.a(2);
+            case 1:
+              if (!(mode === 'list')) {
+                _context2.n = 2;
+                break;
+              }
+              // Tetap izinkan pindah mode meski alur belum valid. Pesan error
+              // dibiarkan terlihat di atas daftar agar pengguna bisa memperbaikinya.
+              if (flowEditor) _this6.commitFlowOrder();
+              _this6.mode = 'list';
+              if (!flowEditor) _this6.flowError = '';
+              return _context2.a(2);
+            case 2:
+              _this6.mode = 'flow';
+              _this6.flowError = '';
+              _context2.n = 3;
+              return _this6.$nextTick();
+            case 3:
+              _context2.n = 4;
+              return _this6.initFlow();
+            case 4:
+              if (_context2.v) {
+                _context2.n = 5;
+                break;
+              }
+              _this6.mode = 'list';
+              return _context2.a(2);
+            case 5:
+              _this6.renderFlow(false);
+            case 6:
+              return _context2.a(2);
+          }
+        }, _callee2);
+      }))();
+    },
+    initFlow: function initFlow() {
+      var _this7 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+        var container, surface, _t2;
+        return _regenerator().w(function (_context3) {
+          while (1) switch (_context3.p = _context3.n) {
+            case 0:
+              if (!flowEditor) {
+                _context3.n = 1;
+                break;
+              }
+              return _context3.a(2, true);
+            case 1:
+              _context3.p = 1;
+              _context3.n = 2;
+              return ensureDrawflow();
+            case 2:
+              _context3.n = 4;
+              break;
+            case 3:
+              _context3.p = 3;
+              _t2 = _context3.v;
+              _this7.flowError = _t2.message;
+              return _context3.a(2, false);
+            case 4:
+              _context3.n = 5;
+              return _this7.$nextTick();
+            case 5:
+              container = _this7.$refs.flowCanvas;
+              if (container) {
+                _context3.n = 6;
+                break;
+              }
+              _this7.flowError = 'Kanvas diagram belum siap. Muat ulang halaman lalu coba lagi.';
+              return _context3.a(2, false);
+            case 6:
+              // Drawflow dapat meninggalkan DOM lama saat halaman dipulihkan Turbo.
+              // Selalu buat elemen kanvas baru agar listener lama ikut terbuang.
+              container.innerHTML = '';
+              surface = document.createElement('div');
+              surface.className = 'sk-flow-surface';
+              container.appendChild(surface);
+              flowEditor = new window.Drawflow(surface);
+              flowEditor.reroute = true;
+              flowEditor.editor_mode = 'edit';
+              flowEditor.start();
+              flowEditor.on('connectionCreated', function (connection) {
+                return _this7.onFlowConnectionCreated(connection);
+              });
+              flowEditor.on('connectionRemoved', function () {
+                if (!flowApplying) _this7.refreshFlowValidation();
+              });
+              flowEditor.on('nodeMoved', function (id) {
+                return _this7.captureFlowNodePosition(id);
+              });
+              flowEditor.on('nodeRemoved', function (id) {
+                return _this7.onFlowNodeRemoved(id);
+              });
+              _this7.flowReady = true;
+              return _context3.a(2, true);
+          }
+        }, _callee3, null, [[1, 3]]);
+      }))();
+    },
+    renderFlow: function renderFlow() {
+      var _this8 = this;
+      var preserveGraphOrder = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
+      if (!flowEditor) return;
+      if (preserveGraphOrder) this.commitFlowOrder();
+      this.captureFlowPositions();
+      var liveUids = new Set(this.steps.map(function (step) {
+        return step.uid;
+      }));
+      Object.keys(flowPositions).forEach(function (stepUid) {
+        if (!liveUids.has(Number(stepUid))) delete flowPositions[stepUid];
+      });
+      var maxY = Object.values(flowPositions).reduce(function (highest, position) {
+        return Math.max(highest, Number(position === null || position === void 0 ? void 0 : position.y) || 0);
+      }, -FLOW_STEP_GAP);
+      var nextY = Math.max(maxY + FLOW_STEP_GAP, 92);
+      var data = {};
+      var nodeIds = [];
+      this.steps.forEach(function (step, index) {
+        var nodeId = String(index + 1);
+        var position = flowPositions[step.uid] || {
+          x: 60,
+          y: nextY
+        };
+        if (!flowPositions[step.uid]) {
+          flowPositions[step.uid] = position;
+          nextY += FLOW_STEP_GAP;
+        }
+        nodeIds.push(nodeId);
+        data[nodeId] = {
+          id: nodeId,
+          name: 'step',
+          data: {
+            uid: step.uid
+          },
+          "class": 'sk-flow-df-node',
+          html: _this8.flowNodeHtml(step, index),
+          typenode: false,
+          inputs: {
+            input_1: {
+              connections: []
+            }
+          },
+          outputs: {
+            output_1: {
+              connections: []
+            }
+          },
+          pos_x: position.x,
+          pos_y: position.y
+        };
+      });
+      for (var index = 0; index < nodeIds.length - 1; index++) {
+        data[nodeIds[index]].outputs.output_1.connections.push({
+          node: nodeIds[index + 1],
+          output: 'output_1'
+        });
+        data[nodeIds[index + 1]].inputs.input_1.connections.push({
+          node: nodeIds[index],
+          input: 'output_1'
+        });
+      }
+      flowApplying = true;
+      flowEditor["import"]({
+        drawflow: {
+          Home: {
+            data: data
+          }
+        }
+      });
+      flowApplying = false;
+      this.rebuildFlowMaps();
+      this.refreshFlowValidation();
+    },
+    flowNodeHtml: function flowNodeHtml(step, index) {
+      var fields = this.fieldsOf(step.action);
+      var options = Object.entries(this.actions).map(function (_ref4) {
+        var _ref5 = _slicedToArray(_ref4, 2),
+          key = _ref5[0],
+          item = _ref5[1];
+        return "<option value=\"".concat(escapeHtml(key), "\"").concat(key === step.action ? ' selected' : '', ">").concat(escapeHtml(item.label), "</option>");
+      }).join('');
+      var body = '<p class="sk-flow-empty">Tidak perlu isian tambahan.</p>';
+      if (step.action === 'login') {
+        body = '<div class="sk-flow-login"><span class="sk-flow-badge">Otomatis pakai akun Environment</span></div>';
+      } else if (fields.length) {
+        body = "<div class=\"sk-flow-fields".concat(fields.length > 1 ? ' sk-flow-two' : '', "\">").concat(fields.map(function (field) {
+          var _field$label$match, _step$field$key;
+          var label = field.label.split(' (')[0];
+          var placeholder = ((_field$label$match = field.label.match(/\((.*)\)/)) === null || _field$label$match === void 0 ? void 0 : _field$label$match[1]) || '';
+          var type = field.key === 'seconds' ? 'number' : 'text';
+          var min = field.key === 'seconds' ? ' min="1"' : '';
+          return "<label class=\"sk-flow-field\">\n                            <span>".concat(escapeHtml(label), "</span>\n                            <input type=\"").concat(type, "\"").concat(min, " required data-flow-field=\"").concat(escapeHtml(field.key), "\"\n                                   value=\"").concat(escapeHtml((_step$field$key = step[field.key]) !== null && _step$field$key !== void 0 ? _step$field$key : ''), "\"\n                                   placeholder=\"").concat(escapeHtml(placeholder), "\"\n                                   class=\"sk-flow-input\"\n                                   onpointerdown=\"event.stopPropagation()\" onmousedown=\"event.stopPropagation()\"\n                                   onkeydown=\"event.stopPropagation()\">\n                        </label>");
+        }).join(''), "</div>");
+      }
+      return "<div class=\"sk-flow-node\" data-flow-node data-flow-uid=\"".concat(step.uid, "\">\n                <div class=\"sk-flow-head\">\n                    <span class=\"sk-flow-number\" data-flow-number>#").concat(index + 1, "</span>\n                    <select data-flow-action class=\"sk-flow-select\" aria-label=\"Aksi langkah ").concat(index + 1, "\"\n                            onpointerdown=\"event.stopPropagation()\" onmousedown=\"event.stopPropagation()\"\n                            onkeydown=\"event.stopPropagation()\">\n                        ").concat(options, "\n                    </select>\n                    <button type=\"button\" data-flow-delete class=\"sk-flow-delete\" aria-label=\"Hapus langkah ").concat(index + 1, "\"\n                            title=\"Hapus langkah\"\n                            onpointerdown=\"event.stopPropagation()\" onmousedown=\"event.stopPropagation()\"\n                            onkeydown=\"event.stopPropagation()\">\n                        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">\n                            <path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3\" />\n                        </svg>\n                    </button>\n                </div>\n                <div class=\"sk-flow-body\">").concat(body, "</div>\n            </div>");
+    },
+    rebuildFlowMaps: function rebuildFlowMaps() {
+      var _flowEditor;
+      flowUidToNode = {};
+      flowNodeToUid = {};
+      var nodes = ((_flowEditor = flowEditor) === null || _flowEditor === void 0 || (_flowEditor = _flowEditor.drawflow) === null || _flowEditor === void 0 || (_flowEditor = _flowEditor.drawflow) === null || _flowEditor === void 0 || (_flowEditor = _flowEditor[flowEditor.module]) === null || _flowEditor === void 0 ? void 0 : _flowEditor.data) || {};
+      Object.entries(nodes).forEach(function (_ref6) {
+        var _node$data;
+        var _ref7 = _slicedToArray(_ref6, 2),
+          id = _ref7[0],
+          node = _ref7[1];
+        var stepUid = node === null || node === void 0 || (_node$data = node.data) === null || _node$data === void 0 ? void 0 : _node$data.uid;
+        if (stepUid === undefined || stepUid === null) return;
+        flowNodeToUid[id] = stepUid;
+        flowUidToNode[stepUid] = id;
+      });
+    },
+    captureFlowPositions: function captureFlowPositions() {
+      var _flowEditor2;
+      var nodes = ((_flowEditor2 = flowEditor) === null || _flowEditor2 === void 0 || (_flowEditor2 = _flowEditor2.drawflow) === null || _flowEditor2 === void 0 || (_flowEditor2 = _flowEditor2.drawflow) === null || _flowEditor2 === void 0 || (_flowEditor2 = _flowEditor2[flowEditor.module]) === null || _flowEditor2 === void 0 ? void 0 : _flowEditor2.data) || {};
+      Object.entries(nodes).forEach(function (_ref8) {
+        var _flowNodeToUid$id, _node$data2;
+        var _ref9 = _slicedToArray(_ref8, 2),
+          id = _ref9[0],
+          node = _ref9[1];
+        var stepUid = (_flowNodeToUid$id = flowNodeToUid[id]) !== null && _flowNodeToUid$id !== void 0 ? _flowNodeToUid$id : node === null || node === void 0 || (_node$data2 = node.data) === null || _node$data2 === void 0 ? void 0 : _node$data2.uid;
+        if (stepUid === undefined || stepUid === null) return;
+        flowPositions[stepUid] = {
+          x: Number(node.pos_x) || 0,
+          y: Number(node.pos_y) || 0
+        };
+      });
+    },
+    captureFlowNodePosition: function captureFlowNodePosition(id) {
+      var _flowEditor3, _flowNodeToUid$key, _node$data3;
+      var key = String(id);
+      var node = (_flowEditor3 = flowEditor) === null || _flowEditor3 === void 0 ? void 0 : _flowEditor3.getNodeFromId(key);
+      if (!node) return;
+      var stepUid = (_flowNodeToUid$key = flowNodeToUid[key]) !== null && _flowNodeToUid$key !== void 0 ? _flowNodeToUid$key : node === null || node === void 0 || (_node$data3 = node.data) === null || _node$data3 === void 0 ? void 0 : _node$data3.uid;
+      if (stepUid === undefined || stepUid === null) return;
+      flowPositions[stepUid] = {
+        x: Number(node.pos_x) || 0,
+        y: Number(node.pos_y) || 0
+      };
+    },
+    readFlowOrder: function readFlowOrder() {
+      var _flowEditor4;
+      var nodes = ((_flowEditor4 = flowEditor) === null || _flowEditor4 === void 0 || (_flowEditor4 = _flowEditor4.drawflow) === null || _flowEditor4 === void 0 || (_flowEditor4 = _flowEditor4.drawflow) === null || _flowEditor4 === void 0 || (_flowEditor4 = _flowEditor4[flowEditor.module]) === null || _flowEditor4 === void 0 ? void 0 : _flowEditor4.data) || {};
+      var ids = Object.keys(nodes);
+      if (!ids.length) {
+        return {
+          order: [],
+          error: 'Kanvas masih kosong. Tambahkan minimal satu langkah.'
+        };
+      }
+      for (var _i = 0, _ids = ids; _i < _ids.length; _i++) {
+        var id = _ids[_i];
+        if (inputConnections(nodes[id]).length > 1) {
+          return {
+            order: [],
+            error: 'Satu langkah hanya boleh memiliki satu panah masuk. Hapus koneksi ganda lalu coba lagi.'
+          };
+        }
+        if (outputConnections(nodes[id]).length > 1) {
+          return {
+            order: [],
+            error: 'Satu langkah hanya boleh memiliki satu panah keluar.'
+          };
+        }
+      }
+      var starts = ids.filter(function (id) {
+        return inputConnections(nodes[id]).length === 0;
+      });
+      if (!starts.length) {
+        return {
+          order: [],
+          error: 'Alur membentuk lingkaran (loop). Susun langkah menjadi satu jalur lurus tanpa kembali ke langkah sebelumnya.'
+        };
+      }
+      if (starts.length > 1) {
+        return {
+          order: [],
+          error: 'Ada lebih dari satu langkah awal. Sambungkan semua kotak menjadi satu alur lurus dari atas ke bawah.'
+        };
+      }
+      var order = [];
+      var visited = new Set();
+      var current = starts[0];
+      while (current !== undefined && current !== null) {
+        var _node$data4;
+        if (visited.has(current)) {
+          return {
+            order: [],
+            error: 'Alur membentuk lingkaran (loop). Periksa kembali panah antar langkah.'
+          };
+        }
+        visited.add(current);
+        var node = nodes[current];
+        if (!node) break;
+        var stepUid = node === null || node === void 0 || (_node$data4 = node.data) === null || _node$data4 === void 0 ? void 0 : _node$data4.uid;
+        if (stepUid === undefined || stepUid === null) {
+          return {
+            order: [],
+            error: 'Ada kotak langkah yang datanya tidak lengkap. Hapus lalu buat ulang langkah tersebut.'
+          };
+        }
+        order.push(stepUid);
+        var outputs = outputConnections(node);
+        if (!outputs.length) break;
+        current = String(outputs[0].node);
+      }
+      if (order.length !== ids.length) {
+        return {
+          order: order,
+          error: 'Ada langkah yang tidak tersambung ke alur utama. Tarik panah dari langkah sebelumnya ke langkah tersebut, atau hapus langkah yang terpisah.'
+        };
+      }
+      return {
+        order: order,
+        error: ''
+      };
+    },
+    refreshFlowValidation: function refreshFlowValidation() {
+      var result = this.readFlowOrder();
+      this.flowError = result.error;
+      this.applyFlowNumbers(result.error ? [] : result.order);
+      return result;
+    },
+    applyFlowNumbers: function applyFlowNumbers(order) {
+      var positions = new Map();
+      order.forEach(function (stepUid, index) {
+        return positions.set(String(stepUid), index + 1);
+      });
+      var container = this.$refs.flowCanvas;
+      if (!container) return;
+      container.querySelectorAll('.drawflow-node').forEach(function (element) {
+        var id = element.id.replace(/^node-/, '');
+        var stepUid = flowNodeToUid[id];
+        var number = element.querySelector('[data-flow-number]');
+        if (!number) return;
+        number.textContent = stepUid !== undefined && positions.has(String(stepUid)) ? "#".concat(positions.get(String(stepUid))) : '#—';
+      });
+    },
+    commitFlowOrder: function commitFlowOrder() {
+      if (!flowEditor) return true;
+      var result = this.readFlowOrder();
+      if (result.error) {
+        this.flowError = result.error;
+        this.applyFlowNumbers([]);
+        return false;
+      }
+      var remaining = new Map(this.steps.map(function (step) {
+        return [step.uid, step];
+      }));
+      var ordered = [];
+      var _iterator = _createForOfIteratorHelper(result.order),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var stepUid = _step.value;
+          var step = remaining.get(stepUid);
+          if (!step) {
+            this.flowError = 'Data langkah tidak sinkron dengan diagram. Muat ulang halaman lalu coba lagi.';
+            return false;
+          }
+          ordered.push(step);
+          remaining["delete"](stepUid);
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
+      if (remaining.size) {
+        this.flowError = 'Ada langkah yang tidak tersambung ke alur utama.';
+        return false;
+      }
+      this.steps = ordered;
+      this.flowError = '';
+      this.applyFlowNumbers(result.order);
+      return true;
+    },
+    onFlowConnectionCreated: function onFlowConnectionCreated(connection) {
+      var _fromNode$outputs, _toNode$inputs;
+      if (flowApplying) return;
+      var outputClass = connection.output_class || 'output_1';
+      var inputClass = connection.input_class || 'input_1';
+      var from = String(connection.output_id);
+      var to = String(connection.input_id);
+      if (from === to) {
+        flowApplying = true;
+        flowEditor.removeSingleConnection(from, to, outputClass, inputClass);
+        flowApplying = false;
+        this.flowError = 'Langkah tidak boleh terhubung ke dirinya sendiri.';
+        this.applyFlowNumbers([]);
+        return;
+      }
+      var fromNode = flowEditor.getNodeFromId(from);
+      var toNode = flowEditor.getNodeFromId(to);
+      var extraOutput = ((fromNode === null || fromNode === void 0 || (_fromNode$outputs = fromNode.outputs) === null || _fromNode$outputs === void 0 || (_fromNode$outputs = _fromNode$outputs[outputClass]) === null || _fromNode$outputs === void 0 ? void 0 : _fromNode$outputs.connections) || []).find(function (item) {
+        return String(item.node) !== to;
+      });
+      var extraInput = ((toNode === null || toNode === void 0 || (_toNode$inputs = toNode.inputs) === null || _toNode$inputs === void 0 || (_toNode$inputs = _toNode$inputs[inputClass]) === null || _toNode$inputs === void 0 ? void 0 : _toNode$inputs.connections) || []).find(function (item) {
+        return String(item.node) !== from;
+      });
+      if (extraOutput || extraInput) {
+        // Satu port hanya boleh punya satu koneksi agar alur tetap linear.
+        flowApplying = true;
+        if (extraInput) {
+          flowEditor.removeSingleConnection(extraInput.node, to, outputClass, inputClass);
+        }
+        if (extraOutput) {
+          flowEditor.removeSingleConnection(from, extraOutput.node, outputClass, inputClass);
+        }
+        flowApplying = false;
+      }
+      this.refreshFlowValidation();
+    },
+    onFlowNodeRemoved: function onFlowNodeRemoved(id) {
+      var _this9 = this;
+      if (flowApplying) return;
+      var key = String(id);
+      var stepUid = flowNodeToUid[key];
+      delete flowNodeToUid[key];
+      if (stepUid !== undefined) delete flowUidToNode[stepUid];
+      if (stepUid === undefined) return;
+      var index = this.steps.findIndex(function (step) {
+        return step.uid === stepUid;
+      });
+      if (index === -1) return;
+      if (this.steps.length <= 1) {
+        this.flowError = 'Minimal satu langkah harus tetap ada di skenario.';
+        this.$nextTick(function () {
+          return _this9.renderFlow(false);
+        });
+        return;
+      }
+      this.steps.splice(index, 1);
+      delete flowPositions[stepUid];
+      this.flowError = '';
+      this.$nextTick(function () {
+        return _this9.renderFlow();
+      });
+    },
+    handleFlowInput: function handleFlowInput(event) {
+      var _event$target$closest, _event$target;
+      var input = (_event$target$closest = (_event$target = event.target).closest) === null || _event$target$closest === void 0 ? void 0 : _event$target$closest.call(_event$target, '[data-flow-field]');
+      if (!input) return;
+      var host = input.closest('[data-flow-node]');
+      if (!host) return;
+      var step = this.steps.find(function (item) {
+        return String(item.uid) === String(host.dataset.flowUid);
+      });
+      if (!step) return;
+      step[input.dataset.flowField] = input.value;
+    },
+    handleFlowChange: function handleFlowChange(event) {
+      var _event$target$closest2, _event$target2;
+      var action = (_event$target$closest2 = (_event$target2 = event.target).closest) === null || _event$target$closest2 === void 0 ? void 0 : _event$target$closest2.call(_event$target2, '[data-flow-action]');
+      if (action) {
+        var host = action.closest('[data-flow-node]');
+        var step = host ? this.steps.find(function (item) {
+          return String(item.uid) === String(host.dataset.flowUid);
+        }) : null;
+        if (!step || step.action === action.value) return;
+        this.changeAction(step, action.value);
+        this.renderFlow(true);
+        return;
+      }
+      this.handleFlowInput(event);
+    },
+    handleFlowClick: function handleFlowClick(event) {
+      var _event$target$closest3, _event$target3;
+      var button = (_event$target$closest3 = (_event$target3 = event.target).closest) === null || _event$target$closest3 === void 0 ? void 0 : _event$target$closest3.call(_event$target3, '[data-flow-delete]');
+      if (!button) return;
+      var host = button.closest('[data-flow-node]');
+      if (!host) return;
+      var stepUid = Number(host.dataset.flowUid);
+      var index = this.steps.findIndex(function (step) {
+        return step.uid === stepUid;
+      });
+      if (index === -1) return;
+      if (this.steps.length <= 1) {
+        this.flowError = 'Minimal satu langkah harus tetap ada di skenario.';
+        return;
+      }
+      this.commitFlowOrder();
+      var targetIndex = this.steps.findIndex(function (step) {
+        return step.uid === stepUid;
+      });
+      if (targetIndex === -1) return;
+      this.steps.splice(targetIndex, 1);
+      delete flowPositions[stepUid];
+      this.flowError = '';
+      this.renderFlow(false);
+    },
+    addFlowStep: function addFlowStep() {
+      this.commitFlowOrder();
+      var step = {
+        uid: ++uid,
+        action: 'clickButton',
+        text: ''
+      };
+      this.steps.push(step);
+      this.flowError = '';
+
+      // renderFlow menyambungkan node baru ke node terakhir secara otomatis.
+      this.renderFlow(false);
+    },
+    autoLayoutFlow: function autoLayoutFlow() {
+      var _this0 = this;
+      if (!flowEditor) return;
+      var result = this.readFlowOrder();
+      var order = result.error ? this.steps.map(function (step) {
+        return step.uid;
+      }) : result.order;
+      var positioned = [];
+      var y = 92;
+      order.forEach(function (stepUid) {
+        var _this0$$refs$flowCanv;
+        var nodeId = flowUidToNode[stepUid];
+        var node = nodeId !== undefined ? flowEditor.getNodeFromId(nodeId) : false;
+        if (!node) return;
+        var x = 60;
+        flowPositions[stepUid] = {
+          x: x,
+          y: y
+        };
+        node.pos_x = x;
+        node.pos_y = y;
+        var element = (_this0$$refs$flowCanv = _this0.$refs.flowCanvas) === null || _this0$$refs$flowCanv === void 0 ? void 0 : _this0$$refs$flowCanv.querySelector("#node-".concat(nodeId));
+        if (element) {
+          element.style.left = "".concat(x, "px");
+          element.style.top = "".concat(y, "px");
+        }
+        positioned.push(nodeId);
+        y += FLOW_STEP_GAP;
+      });
+      positioned.forEach(function (nodeId) {
+        return flowEditor.updateConnectionNodes("node-".concat(nodeId));
+      });
+      flowEditor.zoom_reset();
+      if (!result.error) this.applyFlowNumbers(result.order);
+    },
+    zoomFlowIn: function zoomFlowIn() {
+      var _flowEditor5;
+      (_flowEditor5 = flowEditor) === null || _flowEditor5 === void 0 || _flowEditor5.zoom_in();
+    },
+    zoomFlowOut: function zoomFlowOut() {
+      var _flowEditor6;
+      (_flowEditor6 = flowEditor) === null || _flowEditor6 === void 0 || _flowEditor6.zoom_out();
+    },
+    resetFlowZoom: function resetFlowZoom() {
+      var _flowEditor7;
+      (_flowEditor7 = flowEditor) === null || _flowEditor7 === void 0 || _flowEditor7.zoom_reset();
     }
   };
 };
