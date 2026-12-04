@@ -3,9 +3,14 @@ window.skenarioBuilder = function (config) {
     let flowEditor = null;
     let flowApplying = false;
     let flowPositions = {};
+    let flowPorts = {};
     let flowUidToNode = {};
     let flowNodeToUid = {};
+    let flowConnect = null;
     let drawflowLoader = null;
+
+    const FLOW_INPUT = 'input_1';   // titik kiri
+    const FLOW_OUTPUT = 'output_1'; // titik kanan
 
     const DRAWFLOW_JS = 'https://cdn.jsdelivr.net/npm/drawflow@0.0.60/dist/drawflow.min.js';
     const FLOW_STEP_GAP = 230;
@@ -43,12 +48,17 @@ window.skenarioBuilder = function (config) {
         }[character]));
     }
 
+    function portConnections(ports) {
+        return Object.values(ports || {})
+            .reduce((all, port) => all.concat(port?.connections || []), []);
+    }
+
     function inputConnections(node) {
-        return node?.inputs?.input_1?.connections || [];
+        return portConnections(node?.inputs);
     }
 
     function outputConnections(node) {
-        return node?.outputs?.output_1?.connections || [];
+        return portConnections(node?.outputs);
     }
 
     return {
@@ -81,8 +91,14 @@ window.skenarioBuilder = function (config) {
 
                 flowEditor = null;
                 flowPositions = {};
+                flowPorts = {};
                 flowUidToNode = {};
                 flowNodeToUid = {};
+                if (flowConnect) {
+                    this.detachFlowConnectListeners();
+                    flowConnect.svg?.remove();
+                    flowConnect = null;
+                }
                 this.flowReady = false;
             }, { once: true });
         },
@@ -287,37 +303,75 @@ window.skenarioBuilder = function (config) {
             flowEditor.on('nodeMoved', (id) => this.captureFlowNodePosition(id));
             flowEditor.on('nodeRemoved', (id) => this.onFlowNodeRemoved(id));
 
+            // Trackpad dua jari mengirim event wheel. Pakai untuk menggeser
+            // kanvas, bukan menggulir halaman. Pinch (ctrlKey) tetap di-zoom.
+            surface.addEventListener('wheel', (event) => this.handleFlowWheel(event), { passive: false });
+
+            // Tarik garis alur manual dari titik kanan node ke titik kiri node lain.
+            // Listener capture + stopPropagation agar Drawflow tidak ikut menggeser node.
+            container.addEventListener('pointerdown', (event) => this.beginFlowConnect(event), true);
+            container.addEventListener('mousedown', (event) => this.blockFlowConnectMouse(event), true);
+            container.addEventListener('touchstart', (event) => this.blockFlowConnectTouch(event), true);
+
             this.flowReady = true;
 
             return true;
         },
 
-        renderFlow(preserveGraphOrder = false) {
+        renderFlow(preserveGraphOrder = false, preservePositions = false) {
             if (!flowEditor) return;
 
             if (preserveGraphOrder) this.commitFlowOrder();
 
-            this.captureFlowPositions();
+            if (!preservePositions) this.captureFlowPositions();
 
             const liveUids = new Set(this.steps.map((step) => step.uid));
             Object.keys(flowPositions).forEach((stepUid) => {
                 if (!liveUids.has(Number(stepUid))) delete flowPositions[stepUid];
             });
+            Object.keys(flowPorts).forEach((stepUid) => {
+                if (!liveUids.has(Number(stepUid))) delete flowPorts[stepUid];
+            });
 
-            const maxY = Object.values(flowPositions)
-                .reduce((highest, position) => Math.max(highest, Number(position?.y) || 0), -FLOW_STEP_GAP);
-            let nextY = Math.max(maxY + FLOW_STEP_GAP, 92);
+            // Posisi default: kiri-ke-kanan, lalu turun ke baris berikutnya jika tidak cukup ruang.
+            const nodeWidth = 336;
+            const gapX = 120;
+            const gapY = 90;
+            const startX = 60;
+            const startY = 92;
+            const canvasWidth = this.$refs.flowCanvas?.clientWidth || 1200;
+            const available = Math.max(nodeWidth, canvasWidth - startX - 40);
+            const cols = Math.max(1, Math.floor((available + gapX) / (nodeWidth + gapX)));
 
             const data = {};
             const nodeIds = [];
 
             this.steps.forEach((step, index) => {
                 const nodeId = String(index + 1);
-                const position = flowPositions[step.uid] || { x: 60, y: nextY };
+
+                // Node baru diletakkan tepat di kanan node sebelumnya.
+                // Jika tidak muat, turun ke baris berikutnya (tidak menumpuk).
+                let defaultPos;
+                const prevPos = index > 0 ? flowPositions[this.steps[index - 1].uid] : null;
+
+                if (prevPos) {
+                    const candidateX = (Number(prevPos.x) || 0) + nodeWidth + gapX;
+                    defaultPos = candidateX + nodeWidth <= canvasWidth - 40
+                        ? { x: candidateX, y: Number(prevPos.y) || startY }
+                        : { x: startX, y: (Number(prevPos.y) || startY) + FLOW_STEP_GAP + gapY };
+                } else {
+                    const col = index % cols;
+                    const row = Math.floor(index / cols);
+                    defaultPos = {
+                        x: startX + col * (nodeWidth + gapX),
+                        y: startY + row * (FLOW_STEP_GAP + gapY),
+                    };
+                }
+
+                const position = flowPositions[step.uid] || defaultPos;
 
                 if (!flowPositions[step.uid]) {
                     flowPositions[step.uid] = position;
-                    nextY += FLOW_STEP_GAP;
                 }
 
                 nodeIds.push(nodeId);
@@ -329,21 +383,31 @@ window.skenarioBuilder = function (config) {
                     class: 'sk-flow-df-node',
                     html: this.flowNodeHtml(step, index),
                     typenode: false,
-                    inputs: { input_1: { connections: [] } },
-                    outputs: { output_1: { connections: [] } },
+                    // Hanya port kiri (masuk) dan kanan (keluar) yang dibuat.
+                    // Drawflow memberi nama class output berdasarkan urutan (output_1),
+                    // jadi key data wajib output_1 agar path koneksi bisa dihitung.
+                    inputs: {
+                        [FLOW_INPUT]: { connections: [] },
+                    },
+                    outputs: {
+                        [FLOW_OUTPUT]: { connections: [] },
+                    },
                     pos_x: position.x,
                     pos_y: position.y,
                 };
             });
 
             for (let index = 0; index < nodeIds.length - 1; index++) {
-                data[nodeIds[index]].outputs.output_1.connections.push({
+                const outputClass = FLOW_OUTPUT;
+                const inputClass = FLOW_INPUT;
+
+                data[nodeIds[index]].outputs[outputClass].connections.push({
                     node: nodeIds[index + 1],
-                    output: 'output_1',
+                    output: inputClass,
                 });
-                data[nodeIds[index + 1]].inputs.input_1.connections.push({
+                data[nodeIds[index + 1]].inputs[inputClass].connections.push({
                     node: nodeIds[index],
-                    input: 'output_1',
+                    input: outputClass,
                 });
             }
 
@@ -352,6 +416,15 @@ window.skenarioBuilder = function (config) {
             flowApplying = false;
 
             this.rebuildFlowMaps();
+
+            // Pastikan port kiri/kanan bisa ditarik tanpa menyeret node.
+            this.$refs.flowCanvas
+                ?.querySelectorAll('.drawflow-node .input, .drawflow-node .output')
+                .forEach((el) => {
+                    el.classList.add('nodrag');
+                    el.style.pointerEvents = 'auto';
+                });
+
             this.refreshFlowValidation();
         },
 
@@ -577,11 +650,170 @@ window.skenarioBuilder = function (config) {
             return true;
         },
 
+        /* ------------------------------------------------------------------ *
+         * Tarik & sambung garis alur manual (kanan -> kiri)
+         * ------------------------------------------------------------------ */
+
+        blockFlowConnectMouse(event) {
+            if (!event.target.closest?.('.output')) return;
+            event.preventDefault();
+            event.stopPropagation();
+        },
+
+        blockFlowConnectTouch(event) {
+            if (!event.target.closest?.('.output')) return;
+            event.stopPropagation();
+        },
+
+        beginFlowConnect(event) {
+            if (!flowEditor || (event.pointerType === 'mouse' && event.button !== 0)) return;
+
+            const output = event.target.closest?.('.output');
+            const node = output?.closest('.drawflow-node');
+            if (!output || !node) return;
+
+            // Jangan biarkan Drawflow menggeser node / memulai koneksi bawaannya.
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (flowConnect) this.cancelFlowConnect();
+
+            const wrap = node.closest('.sk-flow-wrap') || this.$refs.flowCanvas;
+            if (!wrap) return;
+
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.classList.add('sk-flow-preview');
+            svg.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.classList.add('sk-flow-preview-path');
+            svg.appendChild(path);
+            wrap.appendChild(svg);
+
+            const start = this.flowPortCenter(output, wrap);
+
+            flowConnect = {
+                sourceId: node.id.replace(/^node-/, ''),
+                wrap,
+                svg,
+                path,
+                start,
+                pointerId: event.pointerId,
+                target: null,
+            };
+
+            this.drawFlowPreview(start, this.flowPointerPoint(event, wrap));
+            this.attachFlowConnectListeners();
+        },
+
+        attachFlowConnectListeners() {
+            this._flowConnectMove = (event) => this.moveFlowConnect(event);
+            this._flowConnectEnd = (event) => this.endFlowConnect(event);
+            this._flowConnectCancel = () => this.cancelFlowConnect();
+
+            window.addEventListener('pointermove', this._flowConnectMove, true);
+            window.addEventListener('pointerup', this._flowConnectEnd, true);
+            window.addEventListener('pointercancel', this._flowConnectCancel, true);
+        },
+
+        detachFlowConnectListeners() {
+            if (this._flowConnectMove) window.removeEventListener('pointermove', this._flowConnectMove, true);
+            if (this._flowConnectEnd) window.removeEventListener('pointerup', this._flowConnectEnd, true);
+            if (this._flowConnectCancel) window.removeEventListener('pointercancel', this._flowConnectCancel, true);
+
+            this._flowConnectMove = null;
+            this._flowConnectEnd = null;
+            this._flowConnectCancel = null;
+        },
+
+        flowPointerPoint(event, wrap) {
+            const rect = wrap.getBoundingClientRect();
+            return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        },
+
+        flowPortCenter(element, wrap) {
+            const rect = element.getBoundingClientRect();
+            const wrapRect = wrap.getBoundingClientRect();
+            return {
+                x: rect.left + rect.width / 2 - wrapRect.left,
+                y: rect.top + rect.height / 2 - wrapRect.top,
+            };
+        },
+
+        drawFlowPreview(start, end) {
+            if (!flowConnect) return;
+
+            const dx = Math.max(48, Math.abs(end.x - start.x) / 2);
+            const path = `M ${start.x} ${start.y} C ${start.x + dx} ${start.y}, ${end.x - dx} ${end.y}, ${end.x} ${end.y}`;
+            flowConnect.path.setAttribute('d', path);
+        },
+
+        setFlowConnectTarget(node) {
+            if (!flowConnect) return;
+
+            if (flowConnect.target === node) return;
+
+            flowConnect.target?.classList.remove('is-connect-target');
+            flowConnect.target = node;
+            node?.classList.add('is-connect-target');
+        },
+
+        moveFlowConnect(event) {
+            if (!flowConnect) return;
+
+            event.preventDefault();
+            this.drawFlowPreview(flowConnect.start, this.flowPointerPoint(event, flowConnect.wrap));
+
+            const hit = document.elementFromPoint(event.clientX, event.clientY);
+            const input = hit?.closest?.('.input');
+            const node = input?.closest('.drawflow-node') || null;
+            const id = node ? node.id.replace(/^node-/, '') : null;
+
+            this.setFlowConnectTarget(id && id !== flowConnect.sourceId ? node : null);
+        },
+
+        endFlowConnect(event) {
+            if (!flowConnect) return;
+
+            event.preventDefault();
+
+            const sourceId = flowConnect.sourceId;
+            const hit = document.elementFromPoint(event.clientX, event.clientY);
+            const input = hit?.closest?.('.input');
+            const targetNode = input?.closest('.drawflow-node') || null;
+            const targetId = targetNode ? targetNode.id.replace(/^node-/, '') : null;
+
+            this.cancelFlowConnect();
+
+            if (!targetId || targetId === sourceId || !flowEditor) return;
+
+            // Aturan 1 panah keluar: hapus koneksi keluar lama dari node sumber.
+            const sourceNode = flowEditor.getNodeFromId(sourceId);
+            Object.entries(sourceNode?.outputs || {}).forEach(([port, data]) => {
+                (data?.connections || []).forEach((item) => {
+                    flowApplying = true;
+                    flowEditor.removeSingleConnection(sourceId, String(item.node), port, item.input);
+                    flowApplying = false;
+                });
+            });
+
+            flowEditor.addConnection(sourceId, targetId, FLOW_OUTPUT, FLOW_INPUT);
+            this.refreshFlowValidation();
+        },
+
+        cancelFlowConnect() {
+            if (!flowConnect) return;
+
+            this.detachFlowConnectListeners();
+            flowConnect.target?.classList.remove('is-connect-target');
+            flowConnect.svg?.remove();
+            flowConnect = null;
+        },
+
         onFlowConnectionCreated(connection) {
             if (flowApplying) return;
 
-            const outputClass = connection.output_class || 'output_1';
-            const inputClass = connection.input_class || 'input_1';
+            const outputClass = connection.output_class || FLOW_OUTPUT;
+            const inputClass = connection.input_class || FLOW_INPUT;
             const from = String(connection.output_id);
             const to = String(connection.input_id);
 
@@ -597,24 +829,66 @@ window.skenarioBuilder = function (config) {
             const fromNode = flowEditor.getNodeFromId(from);
             const toNode = flowEditor.getNodeFromId(to);
 
-            const extraOutput = (fromNode?.outputs?.[outputClass]?.connections || [])
-                .find((item) => String(item.node) !== to);
-            const extraInput = (toNode?.inputs?.[inputClass]?.connections || [])
-                .find((item) => String(item.node) !== from);
+            // Kumpulkan koneksi lama di semua port, kecuali koneksi yang baru dibuat.
+            const extraOutputs = [];
+            Object.entries(fromNode?.outputs || {}).forEach(([portClass, port]) => {
+                (port?.connections || []).forEach((item) => {
+                    const isNew = portClass === outputClass
+                        && String(item.node) === to
+                        && item.output === inputClass;
 
-            if (extraOutput || extraInput) {
-                // Satu port hanya boleh punya satu koneksi agar alur tetap linear.
+                    if (!isNew) {
+                        extraOutputs.push({
+                            node: String(item.node),
+                            outputClass: portClass,
+                            inputClass: item.output,
+                        });
+                    }
+                });
+            });
+
+            const extraInputs = [];
+            Object.entries(toNode?.inputs || {}).forEach(([portClass, port]) => {
+                (port?.connections || []).forEach((item) => {
+                    const isNew = portClass === inputClass
+                        && String(item.node) === from
+                        && item.input === outputClass;
+
+                    if (!isNew) {
+                        extraInputs.push({
+                            node: String(item.node),
+                            outputClass: item.input,
+                            inputClass: portClass,
+                        });
+                    }
+                });
+            });
+
+            if (extraOutputs.length || extraInputs.length) {
+                // Satu langkah hanya boleh punya satu panah masuk dan satu panah
+                // keluar, dari port mana pun, agar alur tetap linear.
                 flowApplying = true;
 
-                if (extraInput) {
-                    flowEditor.removeSingleConnection(extraInput.node, to, outputClass, inputClass);
-                }
+                extraOutputs.forEach((extra) => {
+                    flowEditor.removeSingleConnection(from, extra.node, extra.outputClass, extra.inputClass);
+                });
 
-                if (extraOutput) {
-                    flowEditor.removeSingleConnection(from, extraOutput.node, outputClass, inputClass);
-                }
+                extraInputs.forEach((extra) => {
+                    flowEditor.removeSingleConnection(extra.node, to, extra.outputClass, extra.inputClass);
+                });
 
                 flowApplying = false;
+            }
+
+            const fromUid = flowNodeToUid[from] ?? fromNode?.data?.uid;
+            const toUid = flowNodeToUid[to] ?? toNode?.data?.uid;
+
+            if (fromUid !== undefined && fromUid !== null) {
+                flowPorts[fromUid] = { ...(flowPorts[fromUid] || {}), output: outputClass };
+            }
+
+            if (toUid !== undefined && toUid !== null) {
+                flowPorts[toUid] = { ...(flowPorts[toUid] || {}), input: inputClass };
             }
 
             this.refreshFlowValidation();
@@ -642,6 +916,7 @@ window.skenarioBuilder = function (config) {
 
             this.steps.splice(index, 1);
             delete flowPositions[stepUid];
+            delete flowPorts[stepUid];
             this.flowError = '';
 
             this.$nextTick(() => this.renderFlow());
@@ -701,6 +976,7 @@ window.skenarioBuilder = function (config) {
 
             this.steps.splice(targetIndex, 1);
             delete flowPositions[stepUid];
+            delete flowPorts[stepUid];
             this.flowError = '';
             this.renderFlow(false);
         },
@@ -721,39 +997,70 @@ window.skenarioBuilder = function (config) {
 
             const result = this.readFlowOrder();
             const order = result.error ? this.steps.map((step) => step.uid) : result.order;
-            const positioned = [];
-            let y = 92;
 
-            order.forEach((stepUid) => {
-                const nodeId = flowUidToNode[stepUid];
-                const node = nodeId !== undefined ? flowEditor.getNodeFromId(nodeId) : false;
-                if (!node) return;
-
-                const x = 60;
-                flowPositions[stepUid] = { x, y };
-                node.pos_x = x;
-                node.pos_y = y;
-
-                const element = this.$refs.flowCanvas?.querySelector(`#node-${nodeId}`);
-                if (element) {
-                    element.style.left = `${x}px`;
-                    element.style.top = `${y}px`;
+            // Jika alur valid, sinkronkan urutan steps agar render ulang konsisten.
+            if (!result.error) {
+                const byUid = new Map(this.steps.map((step) => [step.uid, step]));
+                const ordered = order.map((id) => byUid.get(id)).filter(Boolean);
+                if (ordered.length === this.steps.length) {
+                    this.steps = ordered;
                 }
+            }
 
-                positioned.push(nodeId);
-                y += FLOW_STEP_GAP;
+            // Susun kiri-ke-kanan, lalu turun ke baris berikutnya jika ruang horizontal habis.
+            const nodeWidth = 336; // lebar node (.drawflow-node = 21rem)
+            const gapX = 120;
+            const gapY = 90;
+            const startX = 60;
+            const startY = 92;
+            const canvasWidth = this.$refs.flowCanvas?.clientWidth || 1200;
+            const available = Math.max(nodeWidth, canvasWidth - startX - 40);
+            const cols = Math.max(1, Math.floor((available + gapX) / (nodeWidth + gapX)));
+
+            const positionByUid = new Map();
+            order.forEach((stepUid, index) => {
+                const col = index % cols;
+                const row = Math.floor(index / cols);
+                positionByUid.set(stepUid, {
+                    col,
+                    row,
+                    x: startX + col * (nodeWidth + gapX),
+                    y: startY + row * (FLOW_STEP_GAP + gapY),
+                });
             });
 
-            positioned.forEach((nodeId) => flowEditor.updateConnectionNodes(`node-${nodeId}`));
-            flowEditor.zoom_reset();
+            // Hanya ada port kiri (masuk) dan kanan (keluar).
+            order.forEach((stepUid) => {
+                const pos = positionByUid.get(stepUid);
+                if (!pos) return;
+                flowPositions[stepUid] = { x: pos.x, y: pos.y };
+                flowPorts[stepUid] = { input: FLOW_INPUT, output: FLOW_OUTPUT };
+            });
 
-            if (!result.error) this.applyFlowNumbers(result.order);
+            // Render ulang agar koneksi memakai port yang sesuai tata letak.
+            this.renderFlow(false, true);
+            flowEditor.zoom_reset();
+        },
+
+        handleFlowWheel(event) {
+            if (!flowEditor || event.ctrlKey) return;
+
+            const multiplier = event.deltaMode === 1
+                ? 16
+                : event.deltaMode === 2
+                    ? (flowEditor.container?.clientHeight || 1)
+                    : 1;
+
+            event.preventDefault();
+
+            flowEditor.canvas_x -= event.deltaX * multiplier;
+            flowEditor.canvas_y -= event.deltaY * multiplier;
+            flowEditor.precanvas.style.transform = `translate(${flowEditor.canvas_x}px, ${flowEditor.canvas_y}px) scale(${flowEditor.zoom})`;
         },
 
         zoomFlowIn() {
             flowEditor?.zoom_in();
         },
-
         zoomFlowOut() {
             flowEditor?.zoom_out();
         },
