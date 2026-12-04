@@ -212,7 +212,7 @@
                 </div>
 
                 <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    Alur harus satu jalur lurus dari langkah pertama sampai terakhir. Setiap kotak hanya punya satu panah masuk dan satu panah keluar.
+                    Alur harus satu jalur lurus dari langkah pertama sampai terakhir. Setiap kotak hanya punya satu panah masuk dan satu panah keluar. Geser kanvas dengan dua jari atau seret area kosong.
                     <span x-show="flowReady && !flowError" class="font-semibold text-teal-600 dark:text-teal-400">&check; Alur valid</span>
                 </p>
             </div>
