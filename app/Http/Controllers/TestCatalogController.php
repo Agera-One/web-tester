@@ -12,7 +12,7 @@ class TestCatalogController extends Controller
 {
     public function index()
     {
-        $suites = TestSuite::with('testCases')->get();
+        $suites = TestSuite::with('testCases')->latest()->get();
         $builderIds = TestBuilder::pluck('id', 'file_name');
 
         $suites->each(function ($suite) use ($builderIds) {

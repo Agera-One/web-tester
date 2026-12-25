@@ -5,7 +5,7 @@ import { Page, expect } from '@playwright/test';
  * 1. Kredensial input (email & password)
  * 2. Konflik sesi ganda / Single Session (HTTP 409 - "Logout user di komputer lain")
  * 3. Deteksi galat login dini (misal: "Email tidak terdaftar" atau "Password salah")
- * 
+ *
  * @param page Instance Playwright Page
  * @param username Nama pengguna atau email (opsional, fallback ke env TEST_USER atau akun default)
  * @param password Kata sandi (opsional, fallback ke env TEST_PASS atau default)
@@ -32,7 +32,7 @@ export async function login(
 
   // 3. Klik tombol masuk / login
   const submitButton = page.locator('#form-login button[type="submit"], button:has-text("Login"), button:has-text("Masuk")').first();
-  
+
   // Tunggu respons AJAX /login/post untuk mendeteksi respon server seketika
   const [response] = await Promise.all([
     page.waitForResponse(res => res.url().includes('/login/post'), { timeout: 15000 }).catch(() => null),
@@ -101,7 +101,7 @@ export async function login(
  * Memanipulasi elemen dropdown Select2.
  * Logika: klik container Select2, ketik teks pada kolom pencarian yang muncul,
  * lalu tekan tombol Enter atau klik opsi hasil pencarian pertama.
- * 
+ *
  * @param page Instance Playwright Page
  * @param selector Selector elemen Select2 (bisa berupa ID elemen select asli atau container Select2)
  * @param textToSearch Teks yang ingin dicari dan dipilih
@@ -155,7 +155,7 @@ export async function fillSelect2(
 /**
  * Menunggu hingga animasi loading, spinner, atau overlay pemrosesan AJAX selesai.
  * Berguna untuk mengatasi masalah test flaky pada operasi dinamis web-new (PRD Bagian 12).
- * 
+ *
  * @param page Instance Playwright Page
  * @param timeout Durasi timeout dalam milidetik (default: 10000ms)
  */
