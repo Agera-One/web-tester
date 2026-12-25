@@ -33,8 +33,8 @@ return [
 
     'fill' => [
         'label'    => 'Isi kolom',
-        'fields'   => ['id' => 'ID kolom', 'value' => 'Isi'],
-        'template' => "await page.locator({id}).fill({value});",
+        'fields'   => ['label' => 'Label kolom', 'value' => 'Isi'],
+        'template' => "await page.getByLabel({label}).fill({value});",
     ],
 
     'select' => [
